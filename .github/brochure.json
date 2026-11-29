@@ -1,0 +1,49 @@
+{
+  "$schema": "https://raw.githubusercontent.com/mindattic/MindAttic.Agency/main/shared/brochure/brochure.schema.json",
+  "kind": "tool",
+  "tagline": "One art pipeline, instead of one per project.",
+  "summary": "AssetForge is shared .NET tooling for game art: it strips backgrounds from character art, frames portrait crops, and normalizes 3D meshes to a known origin, scale and facing, all from one library and one `assetforge` command.",
+  "pitchTitle": "Clean art in, game-ready assets out",
+  "pitch": [
+    "Every game project ends up re-solving the same chores: cut the background off a character illustration, crop a portrait around the face, and fix a downloaded model that is off-centre, the wrong size and facing the wrong way. AssetForge solves each of those once.",
+    "The library does the work and a thin CLI exposes it, so each project's own scripts can call one engine instead of carrying their own half-finished copy.",
+    "Mesh normalization turns a runtime fix-up into an offline step: import anything AssimpNet reads (FBX, OBJ and more), recenter, rescale to a target length, set the yaw, and export binary glTF. Skinned and animated meshes get a glTF-native path."
+  ],
+  "audience": [
+    { "title": "Game developers with imported art", "text": "Batch-clean portraits and normalize purchased or generated models before they reach the engine." },
+    { "title": "Tool builders", "text": "Call the `MindAttic.AssetForge` library from your own pipeline scripts." },
+    { "title": "Technical artists", "text": "Tune background removal per image with fuzz, hole-area, border-width and dilation controls." }
+  ],
+  "features": [
+    { "title": "Background cleanup", "text": "Color-to-Alpha un-mixing plus border-versus-enclosed blob erasure removes flat backgrounds while keeping soft edges." },
+    { "title": "Per-image control", "text": "`Auto`, `BorderOnly` and `Skip` modes, with fuzz, hole area, border width and dilation as options, for art that needs a lighter touch." },
+    { "title": "Portrait crop framing", "text": "`Face` and `Figure` heuristics find a sensible crop for a headshot or a full-body portrait." },
+    { "title": "Mesh normalization", "text": "Recenter, rescale to a target length and rotate to a yaw, then write a binary `.glb`." },
+    { "title": "Reads what Assimp reads", "text": "FBX, OBJ and the other formats AssimpNet imports, with a glTF-native route for skinned and animated meshes." },
+    { "title": "One CLI", "text": "`assetforge clean`, `assetforge crop` and `assetforge mesh normalize` cover the whole pipeline from a shell." }
+  ],
+  "quickstart": {
+    "title": "Three commands",
+    "lang": "shell",
+    "code": "assetforge clean hero.png hero-clean.png --mode Auto --fuzz 3\nassetforge crop hero-clean.png --kind Face\nassetforge mesh normalize ship.fbx ship.glb --target-length 1 --yaw 0"
+  },
+  "stack": ["C#", ".NET 10", "ImageSharp", "AssimpNet", "SharpGLTF", "NUnit"],
+  "ecosystem": {
+    "text": [
+      "AssetForge is MindAttic's shared art-pipeline engine: game repos call it from their own CLI wrappers rather than solving background removal, cropping and mesh fix-ups again in every project."
+    ],
+    "related": [
+      { "name": "Unity.Shared", "text": "Shared Unity code for MindAttic games" },
+      { "name": "MindAttic.Agency", "text": "The shared standard and tooling every repo follows" }
+    ]
+  },
+  "status": {
+    "stage": "Work in progress",
+    "headline": "Built and tested; first consumers coming online",
+    "text": [
+      "Background cleanup and crop framing feed a game's portrait import pipeline. Mesh normalization is built and tested against a real ship model but not yet wired into a game's loading code.",
+      "Auto background mode can misfire on art with fine internal line work; `BorderOnly` or `Skip` per file is the intended answer. ImageSharp's licensing must be settled before the package is distributed."
+    ]
+  },
+  "callToAction": "Forge cleaner assets"
+}
