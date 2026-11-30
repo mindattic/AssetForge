@@ -89,6 +89,11 @@ Status: **built** (closed ticket with evidence) or **MS-164** (approved).
 - **F AF-T27 Mesh normalisation for every engine** (epic AF-T17)
   - S AF-T28 Normalise meshes for any engine: SpaceGod.Unreal's US-T1087 requires it. Given a purchased mesh with the wrong pivot, scale or forward axis, when a project imports it through AssetForge with its engine profile, then the mesh lands at the engine's scale and facing with a clean root, identically for every project.
 
+### Filed after this spec was written (MAT-T478)
+Open tickets filed after the last spec pass, listed under their parent until the spec tree is rendered from the plan (M.TIX-T535).
+- Under **(none)** 
+  - AF-T29 () MS-164 check #2 (exists) fails: assetforge installed at R:\MindAttic\Apps\AssetF
+
 ## 5. Non-functional requirements
 .NET 10; offline; no network calls; deterministic output for the same input and options; NUnit tests
 (`MindAttic.AssetForge.Tests`).
@@ -108,3 +113,4 @@ at a stable, documented version their consumers use.
 | 2026-11-30 | Specification written from the overview, AGENTS.md, code and git history; built work recorded as E1-E3; MS-164 created; source-to-sea rubric applied (outcome epics, capability features, one owner per concern) | MAT-T476 |
 | 2026-11-30 | F4.4 / AF-T26 "Clean up and crop images": AssetForge owns the image clean-up and crop that GridGame.Studio's remove_bg.py and portrait_cut.py duplicate (coordinator request); the Studio's adoption story is to be filed in GridGame.Studio and `requires` AF-T26 | MAT-T476 |
 | 2026-11-30 | MAT-T477 owner story for SpaceGod.Unreal | MAT-T477 |
+| 2026-11-30 | MAT-T478 spec drift repaired: 1 open tickets filed after the spec listed in section 4 | MAT-T478 |
