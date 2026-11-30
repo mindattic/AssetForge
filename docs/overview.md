@@ -4,6 +4,12 @@
 portrait crop framing, and mesh reparent/rescale/reyaw normalization. One engine, consumed by every
 project's own CLI wrapper instead of re-solved per repo.
 
+## Scope
+
+In `docs/ECOSYSTEM.md` (the workspace's source) AssetForge owns the **art pipeline** platform concern: every project's
+image cleanup, crop framing and mesh normalisation goes through it instead of being re-solved per repo. The complete
+product is written down in [`SPEC.md`](SPEC.md); the current finish line is [`RELEASE.md`](RELEASE.md).
+
 ## Packages
 
 - `MindAttic.AssetForge` — the library.
