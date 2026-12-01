@@ -25,6 +25,8 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.AssetForge/Mesh/GltfMeshNormalizer.cs` | AF-T12 | assigned | glTF path: measure bounds, apply the shared transform above the scene roots (F2.2); its copy of the transform removed under AF-T32 (R68) |
 | `MindAttic.AssetForge/Mesh/MeshNormalizer.cs` | AF-T32 | assigned | The options and the dispatch both mesh paths share (E2 AF-T8) |
 | `MindAttic.AssetForge/Mesh/NormalizeTransform.cs` | AF-T32 | assigned | The one normalise transform (extent, recenter, scale, yaw) both paths apply (E2 AF-T8) |
+| `run.bat` | AF-T19 | assigned | The shared run menu launcher (Write-RunBat, generated) |
+| `run.ps1` | AF-T19 | assigned | The shared run menu: Redeploy installs the CLI to R:\MindAttic\Apps\AssetForge |
 
 ## Every file
 

@@ -10,6 +10,17 @@ In `docs/ECOSYSTEM.md` (the workspace's source) AssetForge owns the **art pipeli
 image cleanup, crop framing and mesh normalisation goes through it instead of being re-solved per repo. The complete
 product is written down in [`SPEC.md`](SPEC.md); the current finish line is [`RELEASE.md`](RELEASE.md).
 
+## Install
+
+The CLI is installed by the shared run menu (`run.bat`, or `run.ps1`; MAT-T279):
+
+- `run.bat`, then `1` (Redeploy), or `.\run.ps1 -Redeploy`, builds and installs both configurations:
+  - `R:\MindAttic\Apps\AssetForge\Release\assetforge.exe`: self-contained, single file. **This is the copy projects
+    call.** It needs no .NET install.
+  - `R:\MindAttic\Apps\AssetForge\Debug\assetforge.exe`: framework-dependent, for trying a change.
+- `.\run.ps1 -Redeploy -DryRun` prints what would be built without building.
+
+Call it by its full path, `R:\MindAttic\Apps\AssetForge\Release\assetforge.exe`, or put that folder on `PATH`.
 ## Packages
 
 - `MindAttic.AssetForge` — the library.
