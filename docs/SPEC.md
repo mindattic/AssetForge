@@ -92,8 +92,10 @@ The owner's sign-off AF-T24 requires both (R51). Steward check AF-T29 closed won
   Evidence: `assetforge cut` (`ToleranceCleaner.cs`, `PortraitFramer.cs`); on two portraits it is pixel-identical to
   `remove_bg.py` plus `fit_canvas`. Pointing the Studio at it is GGS-T72.
 #### F4.2 Safe to distribute — AF-T20 — MS-164
-- **T4.2.1 Licence-clean dependencies** — AF-T21 — MS-164
+- **T4.2.1 Licence-clean dependencies** — AF-T21 — built
   Acceptance: Given the package references, then each licence is recorded in docs and allows Release builds.
+  Evidence: `docs/overview.md` "Licences", read from each package's nuspec (ImageSharp 2.1.13 Apache-2.0, AssimpNet MIT
+  with native Assimp BSD-3-Clause, SharpGLTF MIT).
 #### F4.3 Polish and release 1.0 — AF-T22 — MS-164
 - **T4.3.1 Docs current** — AF-T23 — MS-164 (requires AF-T19, AF-T21, AF-T26)
 - **T4.3.2 Owner sign-off: real art** — AF-T24 — MS-164 (requires AF-T23)
@@ -130,3 +132,4 @@ at a stable, documented version their consumers use.
 | 2026-12-01 | Build-up plan phase: comb 11 of 11 read; built membrane AF-T30; debt AF-T31, T32; membranes AF-T33, T34; AF-T23 requires AF-T28 | MAT-T484 |
 | 2026-12-01 | Build phase: AF-T31, AF-T32 (debt) built; AF-T19 run menu; AF-T26 `assetforge cut` built, pixel-identical to the Studio's Python | MAT-T484 |
 | 2026-12-01 | Build phase: AF-T28 engine profiles (`--engine`, `--pivot`) built in the shared transform | MAT-T484 |
+| 2026-12-01 | Build phase: AF-T21 licences recorded; the stale ImageSharp v4 commercial-licence note removed | MAT-T484 |

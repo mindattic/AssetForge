@@ -47,8 +47,8 @@ _Nothing recorded yet._
 | AF-T24 | 2026-11-30 | chore | open | Owner hands-on: run assetforge clean, crop and mesh normalize on real project art and accept the results | — |
 | AF-T25 | 2026-11-30 | feature | closed | Every image clean-up and crop a project re-solves today (GridGame.Studio tools/remove_bg.py, tools/portrait_cut.py) is one AssetForge step | children done |
 | AF-T26 | 2026-11-30 | feature | closed | As a project pipeline, I want one AssetForge step that removes a background (edge-connected flood fill with calculated tolerance, colour-to-alpha unmixing), trims whitespace and cuts and centres a portrait into its frame, so that GridGame.Studio's remove_bg.py and portrait_cut.py and any other project call AssetForge instead of keeping their own copies | f4b6b0c |
-| AF-T27 | 2026-11-30 | feature | open | One AssetForge step reparents, rescales and re-yaws meshes for any engine, so no project keeps its own import fix-ups | — |
-| AF-T28 | 2026-11-30 | feature | open | As a game's import pipeline, I want AssetForge to reparent, rescale and re-yaw a mesh to my engine's conventions, so that I keep no mesh fix-up code of my own | — |
+| AF-T27 | 2026-11-30 | feature | closed | One AssetForge step reparents, rescales and re-yaws meshes for any engine, so no project keeps its own import fix-ups | children done |
+| AF-T28 | 2026-11-30 | feature | closed | As a game's import pipeline, I want AssetForge to reparent, rescale and re-yaw a mesh to my engine's conventions, so that I keep no mesh fix-up code of my own | 17cbc52 |
 | AF-T29 | 2026-11-30 | feature | wont-do | MS-164 check #2 (exists) fails: assetforge installed at R:\MindAttic\Apps\AssetForge\Release | AF-T19 |
 | AF-T30 | 2026-12-01 | feature | closed | Built membrane (R17): one Directory.Build.props gives the library, the CLI and the tests one language, warning and licence policy | c209afd, e4b5a29; comb MAT-T484 |
 | AF-T31 | 2026-12-01 | chore | closed | Abstract and rebuild alpha bounds: AlphaBoundingBox moves out of BackgroundCleaner into a shared image helper that cleanup and portrait framing both call | 4c1e944 |

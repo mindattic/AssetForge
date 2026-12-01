@@ -53,8 +53,16 @@ general automatic fix for this that doesn't risk bridging real background throug
 (tried and reverted — see git history); per-file review and a `BorderOnly`/`Skip` mode override remains
 the intended answer for images that hit this.
 
-## Licensing note
+## Licences
 
-`SixLabors.ImageSharp` requires a commercial license for Release builds as of the version pinned here
-(v4) — Debug builds work without one. Resolve this (license, pin to an older Apache-2.0-era version, or
-swap to a different imaging library) before this package is actually published/distributed.
+Every package the installed CLI ships, checked against the package's own nuspec in the NuGet cache (AF-T21). All
+allow Release builds and redistribution; none needs a paid licence.
+
+| Package | Version | Licence | Notes |
+|---|---|---|---|
+| `SixLabors.ImageSharp` | 2.1.13 | Apache-2.0 | Pinned on purpose: 2.1.x is the last Apache-2.0 line; 3.x and later use the Six Labors Split License, which needs a paid licence for many commercial uses (SPEC 2.2). Known advisories NU1902/NU1903 are accepted for owner-made art only (`Directory.Build.props`). |
+| `AssimpNet` | 5.0.0-beta1 | MIT (wrapper) | Ships the native Open Asset Import Library (`assimp.dll` and the Linux and macOS builds), BSD-3-Clause; both notices are in the package's `License.txt`, which a redistributed binary should carry. |
+| `SharpGLTF.Toolkit`, `SharpGLTF.Runtime`, `SharpGLTF.Core` | 1.0.7 | MIT | |
+| .NET runtime and `System.Text.Json` | 10 | MIT | The Release install is self-contained, so the runtime ships with it. |
+
+Do not move `SixLabors.ImageSharp` to 3.x or later: that is a commercial-licence dependency the SPEC rules out.
