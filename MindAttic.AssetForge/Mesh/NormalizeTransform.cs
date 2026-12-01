@@ -25,7 +25,8 @@ internal static class NormalizeTransform
         };
     }
 
-    /// <summary>The transform that recenters the bounds on the origin (when
+    /// <summary>The transform that moves the bounds' pivot (<see cref="MeshNormalizeOptions.Pivot"/>: the
+    /// centre, or the centre of the bottom face) to the origin (when
     /// <see cref="MeshNormalizeOptions.Recenter"/>), scales the measured extent to
     /// <see cref="MeshNormalizeOptions.TargetLengthUnits"/> (when set), then yaws by
     /// <see cref="MeshNormalizeOptions.YawDegrees"/> around Y. System.Numerics composes
@@ -34,6 +35,7 @@ internal static class NormalizeTransform
     public static Matrix4x4 Compute(Vector3 min, Vector3 max, MeshNormalizeOptions options)
     {
         var center = (min + max) * 0.5f;
+        if (options.Pivot == MeshPivot.Base) center.Y = min.Y;
         var measuredDimension = MeasureExtent(min, max, options.Axis);
 
         var translate = options.Recenter ? Matrix4x4.CreateTranslation(-center) : Matrix4x4.Identity;

@@ -24,6 +24,7 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.AssetForge/Imaging/AlphaBounds.cs` | AF-T31 | assigned | The one owner of the alpha bounds and trim, called by cleanup (AF-T3) and framing (AF-T6) |
 | `MindAttic.AssetForge/Mesh/AssimpGltfWriter.cs` | AF-T11 | assigned | SharpGLTF writer replacing Assimp's malformed gltf2 exporter |
 | `MindAttic.AssetForge/Mesh/AssimpMeshNormalizer.cs` | AF-T9 | assigned | Assimp path: import, bake the shared transform into vertices, write glTF (F2.1); moved out of MeshNormalizer.cs under AF-T32 (R68) |
+| `MindAttic.AssetForge/Mesh/EngineProfile.cs` | AF-T28 | assigned | Engine profiles: root pivot and engine units per metre, built-in or from JSON (AF-T27) |
 | `MindAttic.AssetForge/Mesh/GltfMeshNormalizer.cs` | AF-T12 | assigned | glTF path: measure bounds, apply the shared transform above the scene roots (F2.2); its copy of the transform removed under AF-T32 (R68) |
 | `MindAttic.AssetForge/Mesh/MeshNormalizer.cs` | AF-T32 | assigned | The options and the dispatch both mesh paths share (E2 AF-T8) |
 | `MindAttic.AssetForge/Mesh/NormalizeTransform.cs` | AF-T32 | assigned | The one normalise transform (extent, recenter, scale, yaw) both paths apply (E2 AF-T8) |

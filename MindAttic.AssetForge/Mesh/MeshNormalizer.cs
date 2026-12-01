@@ -33,6 +33,11 @@ public sealed record MeshNormalizeOptions
     /// <summary>Recenters the model's bounding-box center onto the origin (zeroes the pack's own layout
     /// offset) before scaling/rotating.</summary>
     public bool Recenter { get; init; } = true;
+
+    /// <summary>Which point of the bounds <see cref="Recenter"/> moves to the origin: the box's centre
+    /// (the default) or the centre of its bottom face (<see cref="MeshPivot.Base"/>), so the mesh stands
+    /// on the ground plane. An <see cref="EngineProfile"/> sets it.</summary>
+    public MeshPivot Pivot { get; init; } = MeshPivot.Center;
 }
 
 /// <summary>

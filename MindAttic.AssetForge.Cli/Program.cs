@@ -38,7 +38,9 @@ static void PrintUsage()
           assetforge crop  <input.png> [--kind Face|Figure]
           assetforge cut   <input> <output.png> [--method Tolerance|Unmix] [--canvas 1024] [--tolerance N] [--feather N] [--hole-area 0.005]
             (removes the background, trims to the figure and centres it on a transparent square canvas)
-          assetforge mesh normalize <input> <output> [--yaw 0] [--target-length 1] [--axis LargestDimension|X|Y|Z] [--no-recenter] [--no-scale]
+          assetforge mesh normalize <input> <output> [--engine gltf|unity|unreal|godot|<profile.json>] [--pivot Center|Base]
+                                    [--yaw 0] [--target-length 1] [--axis LargestDimension|X|Y|Z] [--no-recenter] [--no-scale]
+            (--target-length is in the engine's units: metres for gltf, unity and godot, centimetres for unreal)
             (the printed outputPath is the real one -- its extension may differ from what you passed; see MeshNormalizer.Normalize's doc comment)
         """);
 }
@@ -166,9 +168,19 @@ static int RunMesh(string[] rest)
         Axis = Enum.Parse<NormalizeAxis>(OptionalArg(flags, "--axis") ?? "LargestDimension", ignoreCase: true),
         Recenter = Array.IndexOf(flags, "--no-recenter") < 0,
     };
+    var engine = EngineProfile.Resolve(OptionalArg(flags, "--engine") ?? EngineProfile.Gltf.Name);
+    var pivot = OptionalArg(flags, "--pivot");
+    options = engine.Apply(options, pivot is null ? null : Enum.Parse<MeshPivot>(pivot, ignoreCase: true));
 
     var actualOutputPath = MeshNormalizer.Normalize(inputPath, outputPath, options);
-    Console.WriteLine(JsonSerializer.Serialize(new { normalized = true, outputPath = actualOutputPath }));
+    Console.WriteLine(JsonSerializer.Serialize(new
+    {
+        normalized = true,
+        outputPath = actualOutputPath,
+        engine = engine.Name,
+        pivot = options.Pivot.ToString(),
+        targetLengthMetres = options.TargetLengthUnits,
+    }));
     return 0;
 }
 

@@ -100,7 +100,7 @@ The owner's sign-off AF-T24 requires both (R51). Steward check AF-T29 closed won
 
 ### Added by MAT-T477 (owner stories and cross-repo links)
 - **F AF-T27 Mesh normalisation for every engine** (epic AF-T17)
-  - S AF-T28 Normalise meshes for any engine: SpaceGod.Unreal's US-T1087 requires it. Given a purchased mesh with the wrong pivot, scale or forward axis, when a project imports it through AssetForge with its engine profile, then the mesh lands at the engine's scale and facing with a clean root, identically for every project.
+  - S AF-T28 Normalise meshes for any engine (built): SpaceGod.Unreal's US-T1087 requires it. Given a purchased mesh with the wrong pivot, scale or forward axis, when a project imports it through AssetForge with its engine profile, then the mesh lands at the engine's scale and facing with a clean root, identically for every project. Built: `assetforge mesh normalize --engine gltf|unity|unreal|godot|<profile.json>` (`EngineProfile.cs`; root pivot and engine units per metre, applied once in `NormalizeTransform` for both mesh paths); facing stays glTF's +Z front, which each engine's glTF importer maps, plus the per-pack `--yaw`. Proving it in an engine is US-T1087 (SpaceGod.Unreal).
 
 ### Filed after this spec was written (MAT-T478)
 Open tickets filed after the last spec pass, listed under their parent until the spec tree is rendered from the plan (M.TIX-T535).
@@ -129,3 +129,4 @@ at a stable, documented version their consumers use.
 | 2026-11-30 | MAT-T478 spec drift repaired: 1 open tickets filed after the spec listed in section 4 | MAT-T478 |
 | 2026-12-01 | Build-up plan phase: comb 11 of 11 read; built membrane AF-T30; debt AF-T31, T32; membranes AF-T33, T34; AF-T23 requires AF-T28 | MAT-T484 |
 | 2026-12-01 | Build phase: AF-T31, AF-T32 (debt) built; AF-T19 run menu; AF-T26 `assetforge cut` built, pixel-identical to the Studio's Python | MAT-T484 |
+| 2026-12-01 | Build phase: AF-T28 engine profiles (`--engine`, `--pivot`) built in the shared transform | MAT-T484 |
