@@ -5,7 +5,7 @@ Every tracked source file and the ticket in this repo's tree that accounts for i
 `tickets ledger AssetForge`. Rows marked `assigned`
 are written by agents and kept on regeneration; a folder row (ending in `/`) covers every file under it.
 
-**Accounted: 11 of 11 files (100%).** Unseated: 0. Unaccounted: 0.
+**Accounted: 18 of 18 files (100%).** Unseated: 0. Unaccounted: 0.
 
 ## Assigned
 
@@ -17,8 +17,8 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.AssetForge.Tests/GltfMeshNormalizerTests.cs` | AF-T13 | assigned | Proves animations survive the glTF path |
 | `MindAttic.AssetForge.Tests/MeshNormalizerTests.cs` | AF-T9 | assigned | Proves recenter, scale, yaw, axis and file round trip (AF-T10, AF-T11) |
 | `MindAttic.AssetForge.Tests/PortraitCropperTests.cs` | AF-T7 | assigned | Proves face and figure crops |
-| `MindAttic.AssetForge/Background/ToleranceCleaner.cs` | AF-T26 | assigned | Edge-connected flood fill with a calculated tolerance, the port of GridGame.Studio's remove_bg.py (F4.4) |
 | `MindAttic.AssetForge/Background/BackgroundCleaner.cs` | AF-T3 | assigned | Color-to-alpha cleanup, Auto, BorderOnly and Skip (AF-T4, AF-T5); the alpha bounds moved out under AF-T31 (R68) |
+| `MindAttic.AssetForge/Background/ToleranceCleaner.cs` | AF-T26 | assigned | Edge-connected flood fill with a calculated tolerance, the port of GridGame.Studio's remove_bg.py (F4.4) |
 | `MindAttic.AssetForge/Crop/PortraitCropper.cs` | AF-T7 | assigned | Face and figure crop boxes; history named AF-T6's feature, read |
 | `MindAttic.AssetForge/Crop/PortraitFramer.cs` | AF-T26 | assigned | Cut and centre a figure on a square canvas, the port of GridGame.Studio's fit_canvas and figure_box (F4.4) |
 | `MindAttic.AssetForge/Imaging/AlphaBounds.cs` | AF-T31 | assigned | The one owner of the alpha bounds and trim, called by cleanup (AF-T3) and framing (AF-T6) |
@@ -41,8 +41,15 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.AssetForge.Tests/GltfMeshNormalizerTests.cs` | accounted | AF-T13 | assigned |  |
 | `MindAttic.AssetForge.Tests/MeshNormalizerTests.cs` | accounted | AF-T9 | assigned |  |
 | `MindAttic.AssetForge.Tests/PortraitCropperTests.cs` | accounted | AF-T7 | assigned |  |
-| `MindAttic.AssetForge/Background/BackgroundCleaner.cs` | accounted | AF-T31 | assigned |  |
+| `MindAttic.AssetForge/Background/BackgroundCleaner.cs` | accounted | AF-T3 | assigned |  |
+| `MindAttic.AssetForge/Background/ToleranceCleaner.cs` | accounted | AF-T26 | assigned |  |
 | `MindAttic.AssetForge/Crop/PortraitCropper.cs` | accounted | AF-T7 | assigned |  |
+| `MindAttic.AssetForge/Crop/PortraitFramer.cs` | accounted | AF-T26 | assigned |  |
+| `MindAttic.AssetForge/Imaging/AlphaBounds.cs` | accounted | AF-T31 | assigned |  |
 | `MindAttic.AssetForge/Mesh/AssimpGltfWriter.cs` | accounted | AF-T11 | assigned |  |
-| `MindAttic.AssetForge/Mesh/GltfMeshNormalizer.cs` | accounted | AF-T32 | assigned |  |
+| `MindAttic.AssetForge/Mesh/AssimpMeshNormalizer.cs` | accounted | AF-T9 | assigned |  |
+| `MindAttic.AssetForge/Mesh/EngineProfile.cs` | accounted | AF-T28 | assigned |  |
+| `MindAttic.AssetForge/Mesh/GltfMeshNormalizer.cs` | accounted | AF-T12 | assigned |  |
 | `MindAttic.AssetForge/Mesh/MeshNormalizer.cs` | accounted | AF-T32 | assigned |  |
+| `MindAttic.AssetForge/Mesh/NormalizeTransform.cs` | accounted | AF-T32 | assigned |  |
+| `run.ps1` | accounted | AF-T19 | assigned |  |

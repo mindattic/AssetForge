@@ -38,8 +38,8 @@ _Nothing recorded yet._
 | AF-T15 | 2026-11-30 | feature | closed | clean, crop and mesh normalize as one CLI over the library | built: MindAttic.AssetForge.Cli |
 | AF-T16 | 2026-11-30 | feature | closed | As a project script, I want assetforge clean, crop and mesh normalize, so that no project re-implements them | built: Program.cs |
 | AF-T17 | 2026-11-30 | feature | open | AssetForge is installed, licence-clean and documented so every project calls it instead of re-solving art steps | — |
-| AF-T18 | 2026-11-30 | feature | open | The assetforge CLI is installed from R: through the standard run menu | — |
-| AF-T19 | 2026-11-30 | chore | open | Adopt the shared run.ps1/run.bat (Agency Write-RunPs1/Write-RunBat) so Redeploy installs the CLI to R:\MindAttic\Apps\AssetForge\{Debug,Release}; document the path in docs/overview.md | — |
+| AF-T18 | 2026-11-30 | feature | closed | The assetforge CLI is installed from R: through the standard run menu | children done |
+| AF-T19 | 2026-11-30 | chore | closed | Adopt the shared run.ps1/run.bat (Agency Write-RunPs1/Write-RunBat) so Redeploy installs the CLI to R:\MindAttic\Apps\AssetForge\{Debug,Release}; document the path in docs/overview.md | 694dd37 |
 | AF-T20 | 2026-11-30 | feature | closed | Every dependency is under a licence that allows Release builds and distribution | children done |
 | AF-T21 | 2026-11-30 | docs | closed | Confirm and record the licences of ImageSharp 2.1.13 (pinned to the Apache-2.0 era, e4b5a29), AssimpNet 5.0.0-beta1 and SharpGLTF 1.0.7; replace the stale v4 commercial-licence note in docs/overview.md | f232525 |
 | AF-T22 | 2026-11-30 | feature | open | Docs current and the owner has run every step on real art | — |
@@ -53,5 +53,5 @@ _Nothing recorded yet._
 | AF-T30 | 2026-12-01 | feature | closed | Built membrane (R17): one Directory.Build.props gives the library, the CLI and the tests one language, warning and licence policy | c209afd, e4b5a29; comb MAT-T484 |
 | AF-T31 | 2026-12-01 | chore | closed | Abstract and rebuild alpha bounds: AlphaBoundingBox moves out of BackgroundCleaner into a shared image helper that cleanup and portrait framing both call | 4c1e944 |
 | AF-T32 | 2026-12-01 | chore | closed | Abstract and rebuild mesh normalisation: the bounds measure and translate-scale-rotate transform, written twice, computed once for the Assimp and glTF paths | 15f3bc7 |
-| AF-T33 | 2026-12-01 | feature | open | Membrane of E4: the R: install, clean-up and crop, engine mesh profiles, licence record and docs meet in one run from a scratch folder, before the owner signs off | — |
-| AF-T34 | 2026-12-01 | feature | open | Membrane of F4.3: every command in the 1.0 docs runs as written against the installed CLI; the owner's sign-off requires it | — |
+| AF-T33 | 2026-12-01 | feature | closed | Membrane of E4: the R: install, clean-up and crop, engine mesh profiles, licence record and docs meet in one run from a scratch folder, before the owner signs off | 48ae226 |
+| AF-T34 | 2026-12-01 | feature | closed | Membrane of F4.3: every command in the 1.0 docs runs as written against the installed CLI; the owner's sign-off requires it | 07c30e0 |

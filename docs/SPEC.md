@@ -74,7 +74,7 @@ Open stories under the built epics, built with no behaviour change.
 - AF-T32 (E2): the normalise transform is written in both mesh paths; computed once (AF-T28 requires it).
 
 ### E4. Every project's art through one pipeline — AF-T17 — MS-164
-Membranes: AF-T34 joins F4.3's docs to the installed CLI; AF-T33 joins E4's features in one run from a scratch folder.
+Membranes (built): AF-T34 joins F4.3's docs to the installed CLI (07c30e0); AF-T33 joins E4's features in one run from a scratch folder (recorded run in its close note; its defect fix 48ae226, R76).
 The owner's sign-off AF-T24 requires both (R51). Steward check AF-T29 closed wont-do as covered by AF-T19 (R52).
 #### F4.1 Installed where every project can call it — AF-T18 — MS-164
 - **T4.1.1 assetforge on R:** — AF-T19 — built (`run.ps1`, `run.bat`)
@@ -134,3 +134,4 @@ at a stable, documented version their consumers use.
 | 2026-12-01 | Build phase: AF-T28 engine profiles (`--engine`, `--pivot`) built in the shared transform | MAT-T484 |
 | 2026-12-01 | Build phase: AF-T21 licences recorded; the stale ImageSharp v4 commercial-licence note removed | MAT-T484 |
 | 2026-12-01 | Build phase: AF-T23 docs current (install, every command and its output, consumers, licences); AGENTS.md purpose line | MAT-T484 |
+| 2026-12-01 | Build phase: membranes AF-T34 and AF-T33 closed on a recorded run against the installed CLI; ledger 18 of 18 | MAT-T484 |
