@@ -64,7 +64,18 @@ Status: **built** (closed ticket with evidence) or **MS-164** (approved).
   Acceptance: Given the CLI, when `clean`, `crop` or `mesh normalize` is run, then it calls the library step.
   Evidence: `MindAttic.AssetForge.Cli/Program.cs`.
 
+### Build settings — AF-T30 — built (membrane)
+Built membrane under E1 (R17): `Directory.Build.props` gives the library, CLI and tests one language, warning and
+licence policy, joining E1 to E3 (c209afd, e4b5a29).
+
+### Debt from the comb (MAT-T484)
+Open stories under the built epics, built with no behaviour change.
+- AF-T31 (E1): `PortraitCropper` borrows `BackgroundCleaner.AlphaBoundingBox`; one alpha-bounds helper (AF-T26 requires it).
+- AF-T32 (E2): the normalise transform is written in both mesh paths; computed once (AF-T28 requires it).
+
 ### E4. Every project's art through one pipeline — AF-T17 — MS-164
+Membranes: AF-T34 joins F4.3's docs to the installed CLI; AF-T33 joins E4's features in one run from a scratch folder.
+The owner's sign-off AF-T24 requires both (R51). Steward check AF-T29 closed wont-do as covered by AF-T19 (R52).
 #### F4.1 Installed where every project can call it — AF-T18 — MS-164
 - **T4.1.1 assetforge on R:** — AF-T19 — MS-164
   Acceptance: Given Redeploy from `run.bat`, then the CLI is at `R:\MindAttic\Apps\AssetForge\{Debug,Release}`.
@@ -114,3 +125,4 @@ at a stable, documented version their consumers use.
 | 2026-11-30 | F4.4 / AF-T26 "Clean up and crop images": AssetForge owns the image clean-up and crop that GridGame.Studio's remove_bg.py and portrait_cut.py duplicate (coordinator request); the Studio's adoption story is to be filed in GridGame.Studio and `requires` AF-T26 | MAT-T476 |
 | 2026-11-30 | MAT-T477 owner story for SpaceGod.Unreal | MAT-T477 |
 | 2026-11-30 | MAT-T478 spec drift repaired: 1 open tickets filed after the spec listed in section 4 | MAT-T478 |
+| 2026-12-01 | Build-up plan phase: comb 11 of 11 read; built membrane AF-T30; debt AF-T31, T32; membranes AF-T33, T34; AF-T23 requires AF-T28 | MAT-T484 |

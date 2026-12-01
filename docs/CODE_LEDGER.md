@@ -1,0 +1,40 @@
+# Code ledger: AssetForge
+
+Every tracked source file and the ticket in this repo's tree that accounts for it (MAT-T484; method:
+`mindattic-agent-standard/docs/build-up.md`). Regenerate with
+`tickets ledger AssetForge`. Rows marked `assigned`
+are written by agents and kept on regeneration; a folder row (ending in `/`) covers every file under it.
+
+**Accounted: 11 of 11 files (100%).** Unseated: 0. Unaccounted: 0.
+
+## Assigned
+
+| Path | Ticket | How | Note |
+|---|---|---|---|
+| `Directory.Build.props` | AF-T30 | assigned | One build policy for library, CLI and tests (built membrane, R17); history named AF-T6, which it does not describe |
+| `MindAttic.AssetForge.Cli/Program.cs` | AF-T16 | assigned | The assetforge clean, crop and mesh normalize command line |
+| `MindAttic.AssetForge.Tests/BackgroundCleanerTests.cs` | AF-T3 | assigned | Proves Auto, BorderOnly and Skip cleanup (AF-T4, AF-T5) |
+| `MindAttic.AssetForge.Tests/GltfMeshNormalizerTests.cs` | AF-T13 | assigned | Proves animations survive the glTF path |
+| `MindAttic.AssetForge.Tests/MeshNormalizerTests.cs` | AF-T9 | assigned | Proves recenter, scale, yaw, axis and file round trip (AF-T10, AF-T11) |
+| `MindAttic.AssetForge.Tests/PortraitCropperTests.cs` | AF-T7 | assigned | Proves face and figure crops |
+| `MindAttic.AssetForge/Background/BackgroundCleaner.cs` | AF-T31 | assigned | Cleanup plus the alpha bounds portrait framing borrows (debt) |
+| `MindAttic.AssetForge/Crop/PortraitCropper.cs` | AF-T7 | assigned | Face and figure crop boxes; history named AF-T6's feature, read |
+| `MindAttic.AssetForge/Mesh/AssimpGltfWriter.cs` | AF-T11 | assigned | SharpGLTF writer replacing Assimp's malformed gltf2 exporter |
+| `MindAttic.AssetForge/Mesh/GltfMeshNormalizer.cs` | AF-T32 | assigned | glTF path repeating the normalise transform (debt) |
+| `MindAttic.AssetForge/Mesh/MeshNormalizer.cs` | AF-T32 | assigned | Options, dispatch and Assimp path holding the same transform (debt) |
+
+## Every file
+
+| Path | Status | Ticket | From | Other tickets in its history |
+|---|---|---|---|---|
+| `Directory.Build.props` | accounted | AF-T30 | assigned |  |
+| `MindAttic.AssetForge.Cli/Program.cs` | accounted | AF-T16 | assigned |  |
+| `MindAttic.AssetForge.Tests/BackgroundCleanerTests.cs` | accounted | AF-T3 | assigned |  |
+| `MindAttic.AssetForge.Tests/GltfMeshNormalizerTests.cs` | accounted | AF-T13 | assigned |  |
+| `MindAttic.AssetForge.Tests/MeshNormalizerTests.cs` | accounted | AF-T9 | assigned |  |
+| `MindAttic.AssetForge.Tests/PortraitCropperTests.cs` | accounted | AF-T7 | assigned |  |
+| `MindAttic.AssetForge/Background/BackgroundCleaner.cs` | accounted | AF-T31 | assigned |  |
+| `MindAttic.AssetForge/Crop/PortraitCropper.cs` | accounted | AF-T7 | assigned |  |
+| `MindAttic.AssetForge/Mesh/AssimpGltfWriter.cs` | accounted | AF-T11 | assigned |  |
+| `MindAttic.AssetForge/Mesh/GltfMeshNormalizer.cs` | accounted | AF-T32 | assigned |  |
+| `MindAttic.AssetForge/Mesh/MeshNormalizer.cs` | accounted | AF-T32 | assigned |  |
