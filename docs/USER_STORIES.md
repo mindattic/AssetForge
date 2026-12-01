@@ -40,8 +40,8 @@ _Nothing recorded yet._
 | AF-T17 | 2026-11-30 | feature | open | AssetForge is installed, licence-clean and documented so every project calls it instead of re-solving art steps | — |
 | AF-T18 | 2026-11-30 | feature | open | The assetforge CLI is installed from R: through the standard run menu | — |
 | AF-T19 | 2026-11-30 | chore | open | Adopt the shared run.ps1/run.bat (Agency Write-RunPs1/Write-RunBat) so Redeploy installs the CLI to R:\MindAttic\Apps\AssetForge\{Debug,Release}; document the path in docs/overview.md | — |
-| AF-T20 | 2026-11-30 | feature | open | Every dependency is under a licence that allows Release builds and distribution | — |
-| AF-T21 | 2026-11-30 | docs | open | Confirm and record the licences of ImageSharp 2.1.13 (pinned to the Apache-2.0 era, e4b5a29), AssimpNet 5.0.0-beta1 and SharpGLTF 1.0.7; replace the stale v4 commercial-licence note in docs/overview.md | — |
+| AF-T20 | 2026-11-30 | feature | closed | Every dependency is under a licence that allows Release builds and distribution | children done |
+| AF-T21 | 2026-11-30 | docs | closed | Confirm and record the licences of ImageSharp 2.1.13 (pinned to the Apache-2.0 era, e4b5a29), AssimpNet 5.0.0-beta1 and SharpGLTF 1.0.7; replace the stale v4 commercial-licence note in docs/overview.md | f232525 |
 | AF-T22 | 2026-11-30 | feature | open | Docs current and the owner has run every step on real art | — |
 | AF-T23 | 2026-11-30 | docs | open | docs/overview.md names current consumers (GridGame.Unity, not GridGameGaiden), the R: install, licences and the known limitation; AGENTS.md purpose line updated | — |
 | AF-T24 | 2026-11-30 | chore | open | Owner hands-on: run assetforge clean, crop and mesh normalize on real project art and accept the results | — |

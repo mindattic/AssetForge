@@ -33,8 +33,19 @@ public static class GltfMeshNormalizer
 
         if (extra != Matrix4x4.Identity)
         {
+            // A skinned mesh node ignores its own transform (glTF: it is posed by its joints, and SharpGLTF
+            // refuses one that has a transform), so a skinned node at the scene root is left alone: it
+            // follows its joints, which are roots of their own and take the transform.
+            var applied = 0;
             foreach (var root in model.DefaultScene.VisualChildren.ToList())
+            {
+                if (root.Skin is not null) continue;
                 root.LocalMatrix = extra * root.LocalMatrix;
+                applied++;
+            }
+            if (applied == 0)
+                throw new InvalidDataException(
+                    $"{inputPath}: every scene root is a skinned mesh node, so there is no root to carry the normalize transform");
         }
 
         var directory = Path.GetDirectoryName(Path.GetFullPath(outputPath));
