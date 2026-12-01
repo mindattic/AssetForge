@@ -17,8 +17,9 @@ are written by agents and kept on regeneration; a folder row (ending in `/`) cov
 | `MindAttic.AssetForge.Tests/GltfMeshNormalizerTests.cs` | AF-T13 | assigned | Proves animations survive the glTF path |
 | `MindAttic.AssetForge.Tests/MeshNormalizerTests.cs` | AF-T9 | assigned | Proves recenter, scale, yaw, axis and file round trip (AF-T10, AF-T11) |
 | `MindAttic.AssetForge.Tests/PortraitCropperTests.cs` | AF-T7 | assigned | Proves face and figure crops |
-| `MindAttic.AssetForge/Background/BackgroundCleaner.cs` | AF-T31 | assigned | Cleanup plus the alpha bounds portrait framing borrows (debt) |
+| `MindAttic.AssetForge/Background/BackgroundCleaner.cs` | AF-T3 | assigned | Color-to-alpha cleanup, Auto, BorderOnly and Skip (AF-T4, AF-T5); the alpha bounds moved out under AF-T31 (R68) |
 | `MindAttic.AssetForge/Crop/PortraitCropper.cs` | AF-T7 | assigned | Face and figure crop boxes; history named AF-T6's feature, read |
+| `MindAttic.AssetForge/Imaging/AlphaBounds.cs` | AF-T31 | assigned | The one owner of the alpha bounds and trim, called by cleanup (AF-T3) and framing (AF-T6) |
 | `MindAttic.AssetForge/Mesh/AssimpGltfWriter.cs` | AF-T11 | assigned | SharpGLTF writer replacing Assimp's malformed gltf2 exporter |
 | `MindAttic.AssetForge/Mesh/GltfMeshNormalizer.cs` | AF-T32 | assigned | glTF path repeating the normalise transform (debt) |
 | `MindAttic.AssetForge/Mesh/MeshNormalizer.cs` | AF-T32 | assigned | Options, dispatch and Assimp path holding the same transform (debt) |

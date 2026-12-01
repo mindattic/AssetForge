@@ -1,3 +1,4 @@
+using MindAttic.AssetForge.Imaging;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
 
@@ -23,7 +24,7 @@ public static class PortraitCropper
     {
         var w = image.Width;
         var h = image.Height;
-        var bbox = Background.BackgroundCleaner.AlphaBoundingBox(image);
+        var bbox = AlphaBounds.Find(image);
         if (bbox is null) return new CropBox(0, 0, w, h);
 
         var (l, t, r, b) = (bbox.Value.Left, bbox.Value.Top, bbox.Value.Right, bbox.Value.Bottom);
@@ -61,7 +62,7 @@ public static class PortraitCropper
     /// bounding box, squared off and padded 4%, centered on the bounding box's own center.</summary>
     public static CropBox FigureCrop(Image<Rgba32> image)
     {
-        var bbox = Background.BackgroundCleaner.AlphaBoundingBox(image);
+        var bbox = AlphaBounds.Find(image);
         if (bbox is null) return new CropBox(0, 0, image.Width, image.Height);
 
         var (l, t, r, b) = (bbox.Value.Left, bbox.Value.Top, bbox.Value.Right, bbox.Value.Bottom);

@@ -1,6 +1,6 @@
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
-using SixLabors.ImageSharp.Processing;
+using MindAttic.AssetForge.Imaging;
 
 namespace MindAttic.AssetForge.Background;
 
@@ -63,7 +63,7 @@ public static class BackgroundCleaner
 
         if (HasExistingAlpha(source))
         {
-            var trimmedOnly = TrimToAlphaBounds(source.Clone());
+            var trimmedOnly = AlphaBounds.Trim(source.Clone());
             return new BackgroundCleanResult(trimmedOnly, false, originalSize, trimmedOnly.Size());
         }
 
@@ -126,7 +126,7 @@ public static class BackgroundCleaner
             }
         });
 
-        var trimmed = TrimToAlphaBounds(result);
+        var trimmed = AlphaBounds.Trim(result);
         return new BackgroundCleanResult(trimmed, anyEligible, originalSize, trimmed.Size());
     }
 
@@ -243,35 +243,6 @@ public static class BackgroundCleaner
         return current;
     }
 
-    private static Image<Rgba32> TrimToAlphaBounds(Image<Rgba32> image)
-    {
-        var bbox = AlphaBoundingBox(image);
-        if (bbox is null) return image;
-        image.Mutate(x => x.Crop(bbox.Value));
-        return image;
-    }
-
-    internal static Rectangle? AlphaBoundingBox(Image<Rgba32> image)
-    {
-        int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1;
-        image.ProcessPixelRows(accessor =>
-        {
-            for (var y = 0; y < accessor.Height; y++)
-            {
-                var row = accessor.GetRowSpan(y);
-                for (var x = 0; x < row.Length; x++)
-                {
-                    if (row[x].A == 0) continue;
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    if (y < minY) minY = y;
-                    if (y > maxY) maxY = y;
-                }
-            }
-        });
-        if (maxX < 0) return null;
-        return new Rectangle(minX, minY, maxX - minX + 1, maxY - minY + 1);
-    }
 }
 
 internal static class ConnectedComponentLabeler
