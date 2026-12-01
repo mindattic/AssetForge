@@ -77,7 +77,7 @@ Open stories under the built epics, built with no behaviour change.
 Membranes: AF-T34 joins F4.3's docs to the installed CLI; AF-T33 joins E4's features in one run from a scratch folder.
 The owner's sign-off AF-T24 requires both (R51). Steward check AF-T29 closed wont-do as covered by AF-T19 (R52).
 #### F4.1 Installed where every project can call it — AF-T18 — MS-164
-- **T4.1.1 assetforge on R:** — AF-T19 — MS-164
+- **T4.1.1 assetforge on R:** — AF-T19 — built (`run.ps1`, `run.bat`)
   Acceptance: Given Redeploy from `run.bat`, then the CLI is at `R:\MindAttic\Apps\AssetForge\{Debug,Release}`.
 #### F4.4 One clean-up and crop step for every project — AF-T25 — MS-164
 - **S4.4.1 Clean up and crop images** — AF-T26 — built
@@ -97,7 +97,7 @@ The owner's sign-off AF-T24 requires both (R51). Steward check AF-T29 closed won
   Evidence: `docs/overview.md` "Licences", read from each package's nuspec (ImageSharp 2.1.13 Apache-2.0, AssimpNet MIT
   with native Assimp BSD-3-Clause, SharpGLTF MIT).
 #### F4.3 Polish and release 1.0 — AF-T22 — MS-164
-- **T4.3.1 Docs current** — AF-T23 — MS-164 (requires AF-T19, AF-T21, AF-T26)
+- **T4.3.1 Docs current** — AF-T23 — built (requires AF-T19, AF-T21, AF-T26, AF-T28): `docs/overview.md` rewritten for 1.0
 - **T4.3.2 Owner sign-off: real art** — AF-T24 — MS-164 (requires AF-T23)
 
 ### Added by MAT-T477 (owner stories and cross-repo links)
@@ -133,3 +133,4 @@ at a stable, documented version their consumers use.
 | 2026-12-01 | Build phase: AF-T31, AF-T32 (debt) built; AF-T19 run menu; AF-T26 `assetforge cut` built, pixel-identical to the Studio's Python | MAT-T484 |
 | 2026-12-01 | Build phase: AF-T28 engine profiles (`--engine`, `--pivot`) built in the shared transform | MAT-T484 |
 | 2026-12-01 | Build phase: AF-T21 licences recorded; the stale ImageSharp v4 commercial-licence note removed | MAT-T484 |
+| 2026-12-01 | Build phase: AF-T23 docs current (install, every command and its output, consumers, licences); AGENTS.md purpose line | MAT-T484 |
