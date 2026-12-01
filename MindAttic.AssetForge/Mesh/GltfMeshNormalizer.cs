@@ -21,32 +21,15 @@ namespace MindAttic.AssetForge.Mesh;
 /// </summary>
 public static class GltfMeshNormalizer
 {
+    /// <summary>Loads glTF <paramref name="inputPath"/>, applies <see cref="NormalizeTransform"/> above
+    /// every top-level scene node, and saves to <paramref name="outputPath"/> (.glb binary, else .gltf).
+    /// Returns the path written.</summary>
     public static string Normalize(string inputPath, string outputPath, MeshNormalizeOptions options)
     {
         var model = ModelRoot.Load(inputPath);
 
         var (min, max) = ComputeWorldBounds(model);
-        var center = (min + max) * 0.5f;
-        var size = max - min;
-        var measuredDimension = options.Axis switch
-        {
-            NormalizeAxis.X => size.X,
-            NormalizeAxis.Y => size.Y,
-            NormalizeAxis.Z => size.Z,
-            _ => Math.Max(size.X, Math.Max(size.Y, size.Z)),
-        };
-
-        var translate = options.Recenter ? Matrix4x4.CreateTranslation(-center) : Matrix4x4.Identity;
-        var scale = (options.TargetLengthUnits is { } target && measuredDimension > 1e-6f)
-            ? Matrix4x4.CreateScale(target / measuredDimension)
-            : Matrix4x4.Identity;
-        var rotate = Math.Abs(options.YawDegrees) > 1e-6f
-            ? Matrix4x4.CreateRotationY(options.YawDegrees * (float)(Math.PI / 180.0))
-            : Matrix4x4.Identity;
-
-        // System.Numerics.Matrix4x4 composes leftmost-applied-first too (confirmed empirically, same as
-        // AssimpNet's convention, not assumed) -- translate first, then scale, then rotate.
-        var extra = translate * scale * rotate;
+        var extra = NormalizeTransform.Compute(min, max, options);
 
         if (extra != Matrix4x4.Identity)
         {

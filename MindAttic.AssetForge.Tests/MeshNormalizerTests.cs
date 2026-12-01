@@ -37,7 +37,7 @@ public class MeshNormalizerTests
     public void ComputeWorldBounds_ReturnsOffsetCubeBounds()
     {
         var scene = MakeOffsetCubeScene(new Vector3D(100, 50, -30), halfSize: 2f);
-        var (min, max) = MeshNormalizer.ComputeWorldBounds(scene);
+        var (min, max) = AssimpMeshNormalizer.ComputeWorldBounds(scene);
 
         Assert.That(min.X, Is.EqualTo(98f).Within(1e-4));
         Assert.That(max.X, Is.EqualTo(102f).Within(1e-4));
@@ -49,9 +49,9 @@ public class MeshNormalizerTests
     public void NormalizeScene_RecentersOnOrigin()
     {
         var scene = MakeOffsetCubeScene(new Vector3D(100, 50, -30));
-        MeshNormalizer.NormalizeScene(scene, new MeshNormalizeOptions { TargetLengthUnits = null, Recenter = true });
+        AssimpMeshNormalizer.NormalizeScene(scene, new MeshNormalizeOptions { TargetLengthUnits = null, Recenter = true });
 
-        var (min, max) = MeshNormalizer.ComputeWorldBounds(scene);
+        var (min, max) = AssimpMeshNormalizer.ComputeWorldBounds(scene);
         var center = (min + max) * 0.5f;
         Assert.That(center.X, Is.EqualTo(0f).Within(1e-3));
         Assert.That(center.Y, Is.EqualTo(0f).Within(1e-3));
@@ -82,9 +82,9 @@ public class MeshNormalizerTests
         scene.RootNode.MeshIndices.Add(0);
         scene.Materials.Add(new Material { Name = "default" });
 
-        MeshNormalizer.NormalizeScene(scene, new MeshNormalizeOptions { TargetLengthUnits = 1f, Recenter = false });
+        AssimpMeshNormalizer.NormalizeScene(scene, new MeshNormalizeOptions { TargetLengthUnits = 1f, Recenter = false });
 
-        var (min, max) = MeshNormalizer.ComputeWorldBounds(scene);
+        var (min, max) = AssimpMeshNormalizer.ComputeWorldBounds(scene);
         var size = max - min;
         var largest = Math.Max(size.X, Math.Max(size.Y, size.Z));
         Assert.That(largest, Is.EqualTo(1f).Within(1e-3));
@@ -118,9 +118,9 @@ public class MeshNormalizerTests
         scene.RootNode.MeshIndices.Add(0);
         scene.Materials.Add(new Material { Name = "default" });
 
-        MeshNormalizer.NormalizeScene(scene, new MeshNormalizeOptions { YawDegrees = 90f, TargetLengthUnits = null, Recenter = false });
+        AssimpMeshNormalizer.NormalizeScene(scene, new MeshNormalizeOptions { YawDegrees = 90f, TargetLengthUnits = null, Recenter = false });
 
-        var (min, max) = MeshNormalizer.ComputeWorldBounds(scene);
+        var (min, max) = AssimpMeshNormalizer.ComputeWorldBounds(scene);
         var size = max - min;
         Assert.That(size.Z, Is.EqualTo(10f).Within(1e-2), "the original 10-unit X extent should now read as Z after a 90-degree yaw");
         Assert.That(size.X, Is.EqualTo(2f).Within(1e-2), "the original 2-unit Z extent should now read as X");
@@ -153,14 +153,14 @@ public class MeshNormalizerTests
         scene.RootNode.MeshIndices.Add(0);
         scene.Materials.Add(new Material { Name = "default" });
 
-        MeshNormalizer.NormalizeScene(scene, new MeshNormalizeOptions
+        AssimpMeshNormalizer.NormalizeScene(scene, new MeshNormalizeOptions
         {
             TargetLengthUnits = 1f,
             Axis = NormalizeAxis.Z,
             Recenter = false,
         });
 
-        var (min, max) = MeshNormalizer.ComputeWorldBounds(scene);
+        var (min, max) = AssimpMeshNormalizer.ComputeWorldBounds(scene);
         var size = max - min;
         Assert.That(size.Z, Is.EqualTo(1f).Within(1e-3), "Z extent (3 units) should become exactly 1");
         Assert.That(size.X, Is.EqualTo(2f).Within(1e-3), "X extent (6 units) scales by the same factor, landing at 2 -- still the larger axis, which is correct: Axis.Z means scale IS measured by Z, not clamped to make Z the largest");
@@ -200,15 +200,15 @@ public class MeshNormalizerTests
         scene.Materials.Add(new Material { Name = "default" });
 
         // Sanity check: the mesh really is off-origin on all three axes before normalizing.
-        var (preMin, preMax) = MeshNormalizer.ComputeWorldBounds(scene);
+        var (preMin, preMax) = AssimpMeshNormalizer.ComputeWorldBounds(scene);
         var preCenter = (preMin + preMax) * 0.5f;
         Assert.That(preCenter.X, Is.EqualTo(20f).Within(1e-3));
         Assert.That(preCenter.Y, Is.EqualTo(-15f).Within(1e-3));
         Assert.That(preCenter.Z, Is.EqualTo(100f).Within(1e-3));
 
-        MeshNormalizer.NormalizeScene(scene, new MeshNormalizeOptions { TargetLengthUnits = null, Recenter = true });
+        AssimpMeshNormalizer.NormalizeScene(scene, new MeshNormalizeOptions { TargetLengthUnits = null, Recenter = true });
 
-        var (min, max) = MeshNormalizer.ComputeWorldBounds(scene);
+        var (min, max) = AssimpMeshNormalizer.ComputeWorldBounds(scene);
         var center = (min + max) * 0.5f;
         Assert.That(center.X, Is.EqualTo(0f).Within(1e-3));
         Assert.That(center.Y, Is.EqualTo(0f).Within(1e-3));
