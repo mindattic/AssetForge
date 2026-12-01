@@ -17,6 +17,7 @@ try
     {
         case "clean": return RunClean(args[1..]);
         case "crop": return RunCrop(args[1..]);
+        case "cut": return RunCut(args[1..]);
         case "mesh": return RunMesh(args[1..]);
         default:
             PrintUsage();
@@ -35,6 +36,8 @@ static void PrintUsage()
         usage:
           assetforge clean <input.png> <output.png> [--fuzz 3] [--hole-area 2] [--mode Auto|BorderOnly|Skip] [--border-width 12] [--dilate 2]
           assetforge crop  <input.png> [--kind Face|Figure]
+          assetforge cut   <input> <output.png> [--method Tolerance|Unmix] [--canvas 1024] [--tolerance N] [--feather N] [--hole-area 0.005]
+            (removes the background, trims to the figure and centres it on a transparent square canvas)
           assetforge mesh normalize <input> <output> [--yaw 0] [--target-length 1] [--axis LargestDimension|X|Y|Z] [--no-recenter] [--no-scale]
             (the printed outputPath is the real one -- its extension may differ from what you passed; see MeshNormalizer.Normalize's doc comment)
         """);
@@ -75,6 +78,71 @@ static int RunClean(string[] rest)
         trimmedWidth = result.TrimmedSize.Width,
         trimmedHeight = result.TrimmedSize.Height,
     }));
+    return 0;
+}
+
+static int RunCut(string[] rest)
+{
+    if (rest.Length < 2) { PrintUsage(); return 1; }
+    var inputPath = rest[0];
+    var outputPath = rest[1];
+    var flags = rest[2..];
+    var method = OptionalArg(flags, "--method") ?? "Tolerance";
+    var canvas = int.Parse(OptionalArg(flags, "--canvas") ?? PortraitFramer.DefaultCanvas.ToString());
+
+    using var source = Image.Load<Rgba32>(inputPath);
+    Image<Rgba32> cleaned;
+    object report;
+    if (method.Equals("Unmix", StringComparison.OrdinalIgnoreCase))
+    {
+        var unmix = BackgroundCleaner.Clean(source, new BackgroundCleanOptions
+        {
+            HoleAreaPercent = double.Parse(OptionalArg(flags, "--hole-area") ?? "2"),
+        });
+        cleaned = unmix.Image;
+        report = new { method = "Unmix", knockout = unmix.KnockoutApplied };
+    }
+    else if (method.Equals("Tolerance", StringComparison.OrdinalIgnoreCase))
+    {
+        var tolerance = OptionalArg(flags, "--tolerance");
+        var feather = OptionalArg(flags, "--feather");
+        var cut = ToleranceCleaner.Cut(source, new ToleranceCleanOptions
+        {
+            Tolerance = tolerance is null ? null : int.Parse(tolerance),
+            Feather = feather is null ? null : int.Parse(feather),
+            HoleAreaPercent = double.Parse(OptionalArg(flags, "--hole-area") ?? "0.005"),
+        });
+        cleaned = cut.Image;
+        report = new
+        {
+            method = "Tolerance",
+            background = new int[] { cut.Background.R, cut.Background.G, cut.Background.B },
+            tolerance = cut.Tolerance,
+            feather = cut.Feather,
+            enclosedPockets = cut.EnclosedPockets,
+            erased = Math.Round(cut.ErasedFraction, 4),
+        };
+    }
+    else
+    {
+        PrintUsage();
+        return 1;
+    }
+
+    using (cleaned)
+    using (var framed = PortraitFramer.FitCanvas(cleaned, canvas))
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outputPath))!);
+        framed.SaveAsPng(outputPath);
+        var figure = PortraitFramer.Figure(framed);
+        Console.WriteLine(JsonSerializer.Serialize(new
+        {
+            cut = report,
+            canvas,
+            figure = figure is { } f ? new { x = Math.Round(f.X, 4), y = Math.Round(f.Y, 4), w = Math.Round(f.W, 4), h = Math.Round(f.H, 4) } : null,
+            outputPath,
+        }));
+    }
     return 0;
 }
 

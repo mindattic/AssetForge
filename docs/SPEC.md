@@ -80,7 +80,7 @@ The owner's sign-off AF-T24 requires both (R51). Steward check AF-T29 closed won
 - **T4.1.1 assetforge on R:** — AF-T19 — MS-164
   Acceptance: Given Redeploy from `run.bat`, then the CLI is at `R:\MindAttic\Apps\AssetForge\{Debug,Release}`.
 #### F4.4 One clean-up and crop step for every project — AF-T25 — MS-164
-- **S4.4.1 Clean up and crop images** — AF-T26 — MS-164
+- **S4.4.1 Clean up and crop images** — AF-T26 — built
   As a project pipeline, I want one AssetForge step that removes a background, trims whitespace and cuts and centres a
   portrait into its frame, so that no project keeps its own copy (GridGame.Studio's `tools/remove_bg.py` and
   `tools/portrait_cut.py` today; related GGS-T50, GGS-T9).
@@ -89,6 +89,8 @@ The owner's sign-off AF-T24 requires both (R51). Steward check AF-T29 closed won
   and centred in its frame.
   Acceptance: Given GridGame.Studio's paste-to-replace, when it is pointed at this step, then its results match the
   Python tools it replaces.
+  Evidence: `assetforge cut` (`ToleranceCleaner.cs`, `PortraitFramer.cs`); on two portraits it is pixel-identical to
+  `remove_bg.py` plus `fit_canvas`. Pointing the Studio at it is GGS-T72.
 #### F4.2 Safe to distribute — AF-T20 — MS-164
 - **T4.2.1 Licence-clean dependencies** — AF-T21 — MS-164
   Acceptance: Given the package references, then each licence is recorded in docs and allows Release builds.
@@ -126,3 +128,4 @@ at a stable, documented version their consumers use.
 | 2026-11-30 | MAT-T477 owner story for SpaceGod.Unreal | MAT-T477 |
 | 2026-11-30 | MAT-T478 spec drift repaired: 1 open tickets filed after the spec listed in section 4 | MAT-T478 |
 | 2026-12-01 | Build-up plan phase: comb 11 of 11 read; built membrane AF-T30; debt AF-T31, T32; membranes AF-T33, T34; AF-T23 requires AF-T28 | MAT-T484 |
+| 2026-12-01 | Build phase: AF-T31, AF-T32 (debt) built; AF-T19 run menu; AF-T26 `assetforge cut` built, pixel-identical to the Studio's Python | MAT-T484 |

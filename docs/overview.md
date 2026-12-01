@@ -34,6 +34,7 @@ Call it by its full path, `R:\MindAttic\Apps\AssetForge\Release\assetforge.exe`,
   ```
   assetforge clean <input.png> <output.png> [--fuzz 3] [--hole-area 2] [--mode Auto|BorderOnly|Skip] [--border-width 12] [--dilate 2]
   assetforge crop  <input.png> [--kind Face|Figure]
+  assetforge cut   <input> <output.png> [--method Tolerance|Unmix] [--canvas 1024] [--tolerance N] [--feather N] [--hole-area 0.005]
   assetforge mesh normalize <input> <output.glb> [--yaw 0] [--target-length 1] [--no-recenter] [--no-scale]
   ```
 
