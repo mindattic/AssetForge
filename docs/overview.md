@@ -31,7 +31,7 @@ command prints one line of JSON on success and `assetforge: <message>` on stderr
   - Portrait framing: face and figure crop boxes (`PortraitCropper`), and cutting and centring a figure on a square
     transparent canvas (`PortraitFramer`). The figure's alpha bounds have one owner, `Imaging/AlphaBounds`.
   - Mesh normalisation: recenter, rescale to a target length and yaw, with engine profiles. Anything AssimpNet reads
-    (fbx, obj, ...) and glTF in; binary glTF (`.glb`) out. Both mesh paths apply one transform (`NormalizeTransform`).
+    (fbx, obj, ...) and glTF in; glTF 2.0 out (binary `.glb` when the output path ends in `.glb`, else `.gltf`). Both mesh paths apply one transform (`NormalizeTransform`).
 - `MindAttic.AssetForge.Cli` (`assetforge`): the command line over the library.
 
 ## Commands
@@ -75,8 +75,8 @@ Prints the cut's measurements, the canvas and the figure's box as canvas fractio
 ### mesh normalize
 
 Recenters the mesh on its pivot, scales the chosen extent (`--axis`) to `--target-length` and turns it `--yaw` degrees
-about the vertical, then writes glTF 2.0. Prints `{"normalized":true,"outputPath":"...","engine":"gltf","pivot":"Center","targetLengthMetres":1}`; use the
-printed path, since it is the file actually written.
+about the vertical, then writes glTF 2.0. Prints `{"normalized":true,"outputPath":"...","engine":"gltf","pivot":"Center","targetLengthMetres":1}`;
+`outputPath` is the file written, exactly the path given.
 
 - **Engine profiles** (`--engine`, AF-T28): the output is always glTF (metres, +Y up, front +Z), and each engine's own
   glTF importer converts axes from there, so a profile never rotates the mesh. It sets where the root sits and what

@@ -41,7 +41,7 @@ static void PrintUsage()
           assetforge mesh normalize <input> <output> [--engine gltf|unity|unreal|godot|<profile.json>] [--pivot Center|Base]
                                     [--yaw 0] [--target-length 1] [--axis LargestDimension|X|Y|Z] [--no-recenter] [--no-scale]
             (--target-length is in the engine's units: metres for gltf, unity and godot, centimetres for unreal)
-            (the printed outputPath is the real one -- its extension may differ from what you passed; see MeshNormalizer.Normalize's doc comment)
+            (writes binary glTF when <output> ends in .glb, else .gltf; the printed outputPath is the file written)
         """);
 }
 

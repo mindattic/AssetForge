@@ -43,7 +43,7 @@ _Nothing recorded yet._
 | AF-T20 | 2026-11-30 | feature | closed | Every dependency is under a licence that allows Release builds and distribution | children done |
 | AF-T21 | 2026-11-30 | docs | closed | Confirm and record the licences of ImageSharp 2.1.13 (pinned to the Apache-2.0 era, e4b5a29), AssimpNet 5.0.0-beta1 and SharpGLTF 1.0.7; replace the stale v4 commercial-licence note in docs/overview.md | f232525 |
 | AF-T22 | 2026-11-30 | feature | open | Docs current and the owner has run every step on real art | — |
-| AF-T23 | 2026-11-30 | docs | open | docs/overview.md names current consumers (GridGame.Unity, not GridGameGaiden), the R: install, licences and the known limitation; AGENTS.md purpose line updated | — |
+| AF-T23 | 2026-11-30 | docs | closed | docs/overview.md names current consumers (GridGame.Unity, not GridGameGaiden), the R: install, licences and the known limitation; AGENTS.md purpose line updated | 10acdf5 |
 | AF-T24 | 2026-11-30 | chore | open | Owner hands-on: run assetforge clean, crop and mesh normalize on real project art and accept the results | — |
 | AF-T25 | 2026-11-30 | feature | closed | Every image clean-up and crop a project re-solves today (GridGame.Studio tools/remove_bg.py, tools/portrait_cut.py) is one AssetForge step | children done |
 | AF-T26 | 2026-11-30 | feature | closed | As a project pipeline, I want one AssetForge step that removes a background (edge-connected flood fill with calculated tolerance, colour-to-alpha unmixing), trims whitespace and cuts and centres a portrait into its frame, so that GridGame.Studio's remove_bg.py and portrait_cut.py and any other project call AssetForge instead of keeping their own copies | f4b6b0c |
