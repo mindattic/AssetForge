@@ -78,7 +78,7 @@ Membranes (built): AF-T34 joins F4.3's docs to the installed CLI (07c30e0); AF-T
 The owner's sign-off AF-T24 requires both (R51). Steward check AF-T29 closed wont-do as covered by AF-T19 (R52).
 #### F4.1 Installed where every project can call it — AF-T18 — MS-164
 - **T4.1.1 assetforge on R:** — AF-T19 — built (`run.ps1`, `run.bat`)
-  Acceptance: Given Redeploy from `run.bat`, then the CLI is at `R:\MindAttic\Apps\AssetForge\{Debug,Release}`.
+  Acceptance: Given Redeploy from `run.bat`, then the CLI is at `<Release folder>\AssetForge`.
 #### F4.4 One clean-up and crop step for every project — AF-T25 — MS-164
 - **S4.4.1 Clean up and crop images** — AF-T26 — built
   As a project pipeline, I want one AssetForge step that removes a background, trims whitespace and cuts and centres a

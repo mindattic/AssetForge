@@ -13,13 +13,13 @@ every MindAttic project calls.
 
 ## 2. The milestone: AssetForge 1.0 {#milestone}
 - **Milestone:** MS-164, "AssetForge 1.0: the one art pipeline"
-- **Published means:** an internal tool installed at `R:\MindAttic\Apps\AssetForge`; not published as a package.
+- **Published means:** an internal tool installed at `<Release folder>\AssetForge`; not published as a package.
 - **The natural stopping point:** the engine is built (E1-E3); 1.0 makes it installed, licence-clean and documented
   so projects can depend on it. That is the whole product.
 
 ## 3. Done when (acceptance checks)
 1. build — `AssetForge.slnx` builds clean on main.
-2. exists — `R:\MindAttic\Apps\AssetForge\Release`.
+2. exists — `<Release folder>\AssetForge\assetforge.exe`.
 3. signoff — the owner runs clean, crop and mesh normalize on real art and accepts the output.
 
 ## 4. Epics, in priority order
