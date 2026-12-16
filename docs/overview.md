@@ -32,6 +32,11 @@ command prints one line of JSON on success and `assetforge: <message>` on stderr
     transparent canvas (`PortraitFramer`). The figure's alpha bounds have one owner, `Imaging/AlphaBounds`.
   - Mesh normalisation: recenter, rescale to a target length and yaw, with engine profiles. Anything AssimpNet reads
     (fbx, obj, ...) and glTF in; glTF 2.0 out (binary `.glb` when the output path ends in `.glb`, else `.gltf`). Both mesh paths apply one transform (`NormalizeTransform`).
+  - Asset library catalog (AF-T40): `Library/LibraryDb` opens `R:\Assets\library.db` (the root is `LibraryOptions`)
+    with SQLite tables for licences, sources, packs, files and per-game usages, and an FTS5 index over each file's path
+    words and tags kept in step by triggers. Typed upserts and reads, and `Search(words, filter)` with kind, maximum
+    seconds, licence and quarantine filters, ranked by bm25 with the licence in force (the pack's, else the source's)
+    joined. No migrations: a catalog of another schema version is recreated and `RecreatedReason` says so.
 - `MindAttic.AssetForge.Cli` (`assetforge`): the command line over the library.
 
 ## Commands
@@ -121,6 +126,7 @@ allow Release builds and redistribution; none needs a paid licence.
 | `SixLabors.ImageSharp` | 2.1.13 | Apache-2.0 | Pinned on purpose: 2.1.x is the last Apache-2.0 line; 3.x and later use the Six Labors Split License, which needs a paid licence for many commercial uses (SPEC 2.2). Known advisories NU1902/NU1903 are accepted for owner-made art only (`Directory.Build.props`). |
 | `AssimpNet` | 5.0.0-beta1 | MIT (wrapper) | Ships the native Open Asset Import Library (`assimp.dll` and the Linux and macOS builds), BSD-3-Clause; both notices are in the package's `License.txt`, which a redistributed binary should carry. |
 | `SharpGLTF.Toolkit`, `SharpGLTF.Runtime`, `SharpGLTF.Core` | 1.0.7 | MIT | |
+| `Microsoft.Data.Sqlite`, `Microsoft.Data.Sqlite.Core` | 10.0.16 | MIT | The asset library catalog. Brings `SQLitePCLRaw.bundle_e_sqlite3` 2.1.14 (Apache-2.0), whose bundled native SQLite (public domain) has FTS5 built in. 10.0.x because 11.x targets net10.0 only and the library also builds for net9.0. |
 | .NET runtime and `System.Text.Json` | 10 | MIT | The Release install is self-contained, so the runtime ships with it. |
 
 Do not move `SixLabors.ImageSharp` to 3.x or later: that is a commercial-licence dependency the SPEC rules out.
