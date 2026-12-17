@@ -5,6 +5,7 @@
   </ItemGroup>
 
   <PropertyGroup>
+    <ApplicationIcon>..\assets\icon.ico</ApplicationIcon>
     <OutputType>Exe</OutputType>
     <AssemblyName>assetforge</AssemblyName>
     <RootNamespace>MindAttic.AssetForge.Cli</RootNamespace>
