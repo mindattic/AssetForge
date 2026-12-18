@@ -44,6 +44,13 @@ $Override = @{
     # AssetForge (AF-T19): the assetforge CLI is the one installed program; the library and tests ship with it or not at all.
     Exe         = 'assetforge.exe'
     Plan        = @{ Kind = 'dotnet'; Projects = @("$PSScriptRoot\MindAttic.AssetForge.Cli\MindAttic.AssetForge.Cli.csproj") }
+    # The MindAttic Apps shortcut opens console.bat: the help, then a prompt in the deploy folder (a bare exe printed
+    # its usage and closed at once; MAT-T715).
+    ShortcutTarget = 'console.bat'
+    PostBuild   = {
+        param($Config, $Out)
+        Set-Content -LiteralPath (Join-Path $Out 'console.bat') -Encoding ASCII -Value '@echo off', 'cd /d "%~dp0"', 'assetforge.exe --help', 'cmd /k'
+    }
     # Exe        = 'MyApp.exe'                 # exe name in both deploy folders, when it can't be detected
     # DebugExe    = 'MyApp.Dev.exe'             # per-config exe name, over Exe
     # ReleaseExe  = 'MyApp.exe'
