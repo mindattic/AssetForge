@@ -1,6 +1,10 @@
 <!-- mindattic:readme-pointer v1 | Generated from MindAttic.Agency/shared/readme-pointer (MAT-T355). The documentation lives on the MindAttic wiki; this repo's former README is docs/overview.md, which the wiki uses as its front page. Edit docs/, not this file. -->
 # AssetForge
 
+<!-- mindattic:showcase -->
+**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/assetforge/)**
+<!-- /mindattic:showcase -->
+
 Shared art-pipeline tooling, a .NET library and CLI: background cleanup with color-to-alpha un-mixing, portrait crop framing, and mesh normalization (recenter, rescale, yaw) from anything AssimpNet reads to binary glTF. One engine instead of a fix per project.
 
 ## [Read the documentation &rarr;](https://mindattic.com/wiki/docs/index.php?title=AssetForge)
