@@ -2,7 +2,7 @@
 # AssetForge
 
 <!-- mindattic:showcase -->
-**[&#9654; Watch the tour and see screenshots on mindattic.com](https://mindattic.com/projects/assetforge/)**
+[![AssetForge tour](https://mindattic.com/projects/assetforge/shots/assetforge-shot-00.jpg)](https://mindattic.com/projects/assetforge/)
 <!-- /mindattic:showcase -->
 
 Shared art-pipeline tooling, a .NET library and CLI: background cleanup with color-to-alpha un-mixing, portrait crop framing, and mesh normalization (recenter, rescale, yaw) from anything AssimpNet reads to binary glTF. One engine instead of a fix per project.
