@@ -100,7 +100,7 @@ internal static class LibraryCommands
         var program = Environment.ProcessPath ?? throw new InvalidOperationException("this program's path is unknown");
         var start = new ProcessStartInfo(program);
         if (Path.GetFileNameWithoutExtension(program).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
-            start.ArgumentList.Add(Environment.GetCommandLineArgs()[0]);
+            start.ArgumentList.Add(Path.GetFullPath(Environment.GetCommandLineArgs()[0]));
         start.ArgumentList.Add(MeshWorker.Argument);
         return start;
     }

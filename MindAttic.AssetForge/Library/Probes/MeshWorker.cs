@@ -31,7 +31,7 @@ public sealed class MeshWorker(Func<ProcessStartInfo> start, TimeSpan? timeout =
         try
         {
             // As JSON the path is one line of ASCII, whatever the console's encoding.
-            child.StandardInput.WriteLine(JsonSerializer.Serialize(path));
+            child.StandardInput.WriteLine(JsonSerializer.Serialize(Path.GetFullPath(path)));
             child.StandardInput.Flush();
             var clock = Stopwatch.StartNew();
             while (true)
@@ -76,6 +76,8 @@ public sealed class MeshWorker(Func<ProcessStartInfo> start, TimeSpan? timeout =
     {
         var info = start();
         info.UseShellExecute = false;
+        // Assimp drops a debug dna.txt in the current folder for every .blend it reads.
+        info.WorkingDirectory = Path.GetTempPath();
         info.CreateNoWindow = true;
         info.RedirectStandardInput = info.RedirectStandardOutput = info.RedirectStandardError = true;
         var child = Process.Start(info) ?? throw new InvalidOperationException($"could not start {info.FileName}");
