@@ -49,7 +49,9 @@ public static partial class LicencePolicy
     /// <summary>Writes every known licence into the catalog, so sources and packs can refer to them.</summary>
     public static void Seed(LibraryDb db)
     {
+        using var transaction = db.BeginTransaction();
         foreach (var licence in Known.Values) db.UpsertLicence(licence);
+        transaction.Commit();
     }
 
     private static string ClassifyText(string text)

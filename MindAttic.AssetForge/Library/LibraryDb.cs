@@ -254,13 +254,21 @@ public sealed class LibraryDb : IDisposable
 
     /// <summary>Points every file at the first one catalogued with the same content, and clears that link where there
     /// is none (any more).</summary>
-    public void LinkDuplicates() =>
-        Execute("""
-            UPDATE files SET duplicate_of = first.id
-            FROM (SELECT f.id AS file_id, (SELECT MIN(o.id) FROM files o WHERE o.sha256 = f.sha256 AND o.id < f.id) AS id
-                  FROM files f) AS first
-            WHERE first.file_id = files.id AND files.duplicate_of IS NOT first.id
-            """);
+    public void LinkDuplicates()
+    {
+        // Looking through every file takes a while, so that is a plain read: only the changes lock the catalog.
+        var changes = Query("""
+            SELECT id, first FROM (SELECT f.id, f.duplicate_of,
+                (SELECT MIN(o.id) FROM files o WHERE o.sha256 = f.sha256 AND o.id < f.id) AS first FROM files f)
+            WHERE duplicate_of IS NOT first
+            """, r => (Id: r.GetInt64(0), First: r.IsDBNull(1) ? (long?)null : r.GetInt64(1)));
+        if (changes.Count == 0) return;
+        using var transaction = BeginTransaction();
+        // Another program may have dropped the first file since; then the next index links it.
+        foreach (var (id, first) in changes)
+            Execute("UPDATE files SET duplicate_of = (SELECT id FROM files WHERE id = $first) WHERE id = $id", ("$first", first), ("$id", id));
+        transaction.Commit();
+    }
 
     /// <summary>How many of a pack's files are quarantined, and how many duplicate another.</summary>
     public (int Quarantined, int Duplicates) CountHeldBack(string packId)
@@ -565,10 +573,12 @@ public sealed class LibraryDb : IDisposable
             DataSource = path,
             Mode = SqliteOpenMode.ReadWriteCreate,
             Pooling = false,
+            // Another command may be writing on a slow, busy disk: wait minutes for it rather than fail.
+            DefaultTimeout = 300,
         }.ToString());
         connection.Open();
         using var command = connection.CreateCommand();
-        command.CommandText = "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL;";
+        command.CommandText = "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;";
         command.ExecuteNonQuery();
         return connection;
     }
