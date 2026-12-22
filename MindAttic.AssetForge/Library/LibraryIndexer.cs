@@ -70,7 +70,9 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
         packFilter = packFilter?.Replace('\\', '/').Trim('/');
         LicencePolicy.Seed(db);
 
-        var folders = FindPacks(root).Where(p => Matches($"{p.Source}/{p.Pack}", packFilter) || Matches(p.Folder, packFilter)).ToList();
+        var folders = FindPacks(root).Where(p => Matches($"{p.Source}/{p.Pack}", packFilter) || Matches(p.Folder, packFilter))
+            // What may be used comes first: a refused repo can hold tens of thousands of files.
+            .OrderBy(p => p.Known?.Licence is { } licence && !LicencePolicy.IsUsable(LicencePolicy.Known[licence])).ToList();
         var counts = new IndexCounts();
         var indexed = new HashSet<string>(StringComparer.Ordinal);
         foreach (var location in folders)
