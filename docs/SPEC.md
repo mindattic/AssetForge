@@ -117,7 +117,8 @@ The owner's request of 2026-12-16; its epic, and whether it moves to its own rep
   Acceptance: Given packs under the store root, when `library index` runs, then every file is searchable, and one with no
   accepted licence is quarantined and `library use` refuses it.
 - AF-T68 A model that crashes the native importer costs only its own triangle count: built.
-- Open: AF-T47 fetching, AF-T48 indexing what is already in `R:\Assets`, AF-T49 to AF-T61 the sources.
+- AF-T48 Registry of the sources already in `R:\Assets` (`known-sources.json`): built.
+- Open: AF-T47 fetching, AF-T49 to AF-T61 the sources.
 
 ## 5. Non-functional requirements
 .NET 10; offline; no network calls; deterministic output for the same input and options; NUnit tests

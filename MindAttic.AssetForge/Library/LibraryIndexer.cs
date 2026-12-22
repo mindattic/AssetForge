@@ -28,15 +28,18 @@ public sealed record IndexCounts
 
 /// <summary>
 /// Brings the catalog in line with the store (AF-T44): <c>&lt;root&gt;\&lt;source&gt;\&lt;pack&gt;\...</c>, a source's loose
-/// files being its pack <c>_root</c>. Only the catalog is written; nothing on disk is ever changed.
+/// files being its pack <c>_root</c>, except where <see cref="KnownSources"/> says otherwise. Only the catalog is written; nothing on disk is ever changed.
 /// </summary>
 /// <param name="db">The catalog.</param>
 /// <param name="countTriangles">Counts a model's triangles; <see cref="MeshProbe.Probe"/> unless given. That one runs in
 /// this process, which some damaged models end: pass <see cref="MeshWorker.Count"/> to index files of any origin.</param>
-public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriangles = null)
+/// <param name="sources">Where the store's folders came from; <see cref="KnownSources.Default"/> unless given.</param>
+public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriangles = null, KnownSources? sources = null)
 {
     /// <summary>The pack holding a source folder's own loose files.</summary>
     public const string RootPack = "_root";
+
+    private readonly KnownSources _sources = sources ?? KnownSources.Default;
 
     /// <summary>The quarantine reason of files no licence was found for.</summary>
     public const string NoKnownLicence = "no known licence";
@@ -60,12 +63,12 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
         packFilter = packFilter?.Replace('\\', '/').Trim('/');
         LicencePolicy.Seed(db);
 
-        var folders = FindPacks(root).Where(p => Matches(p.Source + "/" + p.Pack, packFilter)).ToList();
+        var folders = FindPacks(root).Where(p => Matches($"{p.Source}/{p.Pack}", packFilter) || Matches(p.Folder, packFilter)).ToList();
         var counts = new IndexCounts();
         var indexed = new HashSet<string>(StringComparer.Ordinal);
-        foreach (var (source, name) in folders)
+        foreach (var location in folders)
         {
-            var pack = EnsurePack(root, source, name);
+            var pack = EnsurePack(root, location);
             indexed.Add(pack.Id);
             progress?.Invoke(pack.Id);
             counts = IndexPack(root, pack, counts);
@@ -94,13 +97,33 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
 
     private static bool IsRootPack(PackRecord pack) => pack.Id.EndsWith("/" + RootPack, StringComparison.Ordinal);
 
-    private static IEnumerable<(string Source, string Pack)> FindPacks(string root)
+    /// <summary>A pack's place in the store.</summary>
+    private sealed record PackLocation(string Source, string Pack, string Folder, KnownFolder? Known);
+
+    private IEnumerable<PackLocation> FindPacks(string root) =>
+        Folders(root).SelectMany(folder => FindPacks(root, Path.GetFileName(folder)));
+
+    private IEnumerable<PackLocation> FindPacks(string root, string folder)
     {
-        foreach (var source in Folders(root))
+        var known = _sources.Find(folder);
+        var name = Path.GetFileName(folder);
+        if (known is { Whole: true })
         {
-            var name = Path.GetFileName(source);
-            if (Directory.EnumerateFiles(source).Any()) yield return (name, RootPack);
-            foreach (var pack in Folders(source)) yield return (name, Path.GetFileName(pack));
+            yield return new PackLocation(known.Source, name, folder, known);
+            yield break;
+        }
+
+        // A folder like Free only groups registered sources: each of its folders is a source.
+        var groups = known is null && _sources.IsGroup(folder);
+        var source = known?.Source ?? name;
+        var packsIn = known?.PacksIn is { } inner ? Path.Combine(folder, inner) : folder;
+        var path = Path.Combine(root, packsIn);
+        if (!Directory.Exists(path)) yield break;
+        if (Directory.EnumerateFiles(path).Any()) yield return new PackLocation(source, RootPack, packsIn, known);
+        foreach (var child in Folders(path).Select(child => Path.Combine(packsIn, Path.GetFileName(child))))
+        {
+            if (!groups) yield return new PackLocation(source, Path.GetFileName(child), child, known);
+            else foreach (var pack in FindPacks(root, child)) yield return pack;
         }
     }
 
@@ -117,32 +140,43 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
     // ---- licences ----
 
     /// <summary>
-    /// The pack's record, with its licence: what a fetch adapter recorded stays; otherwise what the pack's own files
-    /// say, else its source's licence, else unknown.
+    /// The pack's record, with its licence: what a fetch adapter recorded stays. Otherwise a registered licence that
+    /// does not allow use stands; then what the pack's own files say; then the registered licence; then unknown.
     /// </summary>
-    private PackRecord EnsurePack(string root, string source, string name)
+    private PackRecord EnsurePack(string root, PackLocation location)
     {
-        var folder = name == RootPack ? source : Path.Combine(source, name);
-        var existing = name == RootPack ? db.GetPack($"{source}/{RootPack}") : db.GetPackByFolder(folder);
-        var sourceId = existing?.SourceId ?? source;
-        if (db.GetSource(sourceId) is not { } sourceRecord)
+        var id = $"{location.Source}/{location.Pack}";
+        var existing = location.Pack == RootPack ? db.GetPack(id) : db.GetPackByFolder(location.Folder);
+        var sourceId = existing?.SourceId ?? location.Source;
+        if (db.GetSource(sourceId) is not { } source)
         {
-            sourceRecord = new SourceRecord { Id = sourceId, Name = source, LicenceId = LicencePolicy.UnknownId };
-            db.UpsertSource(sourceRecord);
+            var known = _sources.Source(sourceId);
+            source = new SourceRecord
+            {
+                Id = sourceId, Name = known?.Name ?? sourceId, Homepage = known?.Homepage, LicenceId = LicencePolicy.UnknownId,
+            };
+            db.UpsertSource(source);
         }
 
-        var recorded = existing?.LicenceId ?? sourceRecord.LicenceId;
-        if (existing?.FetchedAt is not null && recorded != LicencePolicy.UnknownId) return existing;
+        if (existing?.FetchedAt is not null && (existing.LicenceId ?? source.LicenceId) != LicencePolicy.UnknownId) return existing;
 
-        var detected = LicenceDetector.Detect(Path.Combine(root, folder));
-        var known = detected.Licence.Id != LicencePolicy.UnknownId;
-        var pack = (existing ?? new PackRecord { Id = $"{source}/{name}", SourceId = sourceId, Name = name, Folder = folder }) with
+        var (licence, attribution) = Licence(Path.Combine(root, location.Folder), location.Known);
+        var pack = (existing ?? new PackRecord { Id = id, SourceId = sourceId, Name = location.Pack, Folder = location.Folder }) with
         {
-            LicenceId = known ? detected.Licence.Id : null,
-            AttributionLine = known ? detected.AttributionLine : null,
+            LicenceId = licence, AttributionLine = attribution,
         };
         db.UpsertPack(pack);
         return pack;
+    }
+
+    private static (string? LicenceId, string? Attribution) Licence(string folder, KnownFolder? known)
+    {
+        // A repo's MIT file often covers only its code: when the registry refuses a folder, no file in it can allow it.
+        if (known?.Licence is { } stated && !LicencePolicy.IsUsable(LicencePolicy.Known[stated])) return (stated, null);
+        var detected = LicenceDetector.Detect(folder);
+        return detected.Licence.Id != LicencePolicy.UnknownId
+            ? (detected.Licence.Id, detected.AttributionLine ?? known?.Attribution)
+            : (known?.Licence, known?.Attribution);
     }
 
     /// <summary>Why the pack's files may not be used, or null when they may.</summary>

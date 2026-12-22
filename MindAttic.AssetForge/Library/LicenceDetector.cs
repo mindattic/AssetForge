@@ -9,7 +9,7 @@ namespace MindAttic.AssetForge.Library;
 public sealed record LicenceDetection(LicenceRecord Licence, string? AttributionLine, string? EvidenceFile);
 
 /// <summary>
-/// Reads a pack's licence from its licence, readme and credits files (AF-T41). It never infers a free licence from
+/// Reads a pack's licence from its licence, readme, credits and SOURCE files (AF-T41). It never infers a free licence from
 /// silence: no text, or texts that disagree, is unknown, and one text that rejects use rejects the pack.
 /// </summary>
 public static partial class LicenceDetector
@@ -81,7 +81,7 @@ public static partial class LicenceDetector
     private const RegexOptions Options =
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Multiline;
 
-    [GeneratedRegex(@"^(un)?licen[sc]e|licen[sc]e(\.\w+)?$|^(copying|ofl|eula|terms|read[-_ ]?me|credits?|attribution)\b", Options)]
+    [GeneratedRegex(@"^(un)?licen[sc]e|licen[sc]e(\.\w+)?$|^(copying|ofl|eula|terms|read[-_ ]?me|credits?|attribution|source)\b", Options)]
     private static partial Regex LicenceName();
 
     [GeneratedRegex(@"^[ \t*#>-]*(attribution|credits?|author|artist|created by|made by)[ \t]*[:=][ \t]*(?<who>[^\r\n]{2,200})", Options)]

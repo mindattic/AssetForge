@@ -127,7 +127,11 @@ The asset library (AF-T38): find a free game asset by what it is, use only what 
 - **Catalog**: `<root>\library.db` (`--db` for another file), SQLite: `licences`, `sources`, `packs`, `files` (kind,
   format, size, hash, length, dimensions, triangles, tags, quarantine reason), `usages` (game, cue, file) and a
   full-text index. A catalog of another schema version is recreated empty; a file that is not a catalog is refused.
-- **Licence gate**: a pack's licence is what its own licence, readme or credits files say, else its source's. Accepted: CC0,
+- **Known sources** (AF-T48): `Library/Data/known-sources.json` says which source each folder already in the store came
+  from, whether the folder is one pack or holds packs, and its licence as checked by hand. A licence there that forbids
+  use, or `unknown`, holds whatever the folder's own files say (a repo's MIT file often covers only its code); otherwise
+  the pack's own files come first. A folder it does not list is `<source>\<pack>` and needs a licence file of its own.
+- **Licence gate**: a pack's licence is what its own licence, readme, credits or SOURCE files say, else its source's. Accepted: CC0,
   public domain, CC-BY, OFL, MIT, Sonniss GDC, Unity Asset Store EULA. Everything else, and a CC-BY, OFL or MIT pack whose
   author is not named, is quarantined: left out of searches and refused by `use`.
 

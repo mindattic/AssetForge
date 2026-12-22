@@ -4,7 +4,7 @@ namespace MindAttic.AssetForge.Library;
 
 /// <summary>
 /// The licence gate (AF-T41): the licences the asset library knows, and which of them a commercial game may use.
-/// Accepted are CC0 and the public domain, CC-BY, OFL, MIT and the royalty-free licences listed here; NC, ND, SA, GPL,
+/// Accepted are CC0 and the public domain, CC-BY, OFL, MIT, BSD and the royalty-free licences listed here; NC, ND, SA, GPL,
 /// personal-use and all-rights-reserved material is rejected, and anything unrecognised stays unknown. Restrictions are
 /// looked for before permissions, so a text holding both is never accepted.
 /// </summary>
@@ -74,6 +74,8 @@ public static partial class LicencePolicy
         else if (PublicDomain().IsMatch(text)) found.Add("public-domain");
         if (Ofl().IsMatch(text)) found.Add("ofl-1.1");
         if (Mit().IsMatch(text)) found.Add("mit");
+        if (Bsd().IsMatch(text)) found.Add("bsd-3-clause");
+        if (EgoAudio().IsMatch(text)) found.Add("ego-audio");
         if (Sonniss().IsMatch(text)) found.Add("sonniss-gdc");
         if (UnityAssetStore().IsMatch(text)) found.Add("unity-asset-store-eula");
 
@@ -102,6 +104,11 @@ public static partial class LicencePolicy
             yield return Credited($"cc-by-{version}", $"CC BY {version}", $"https://creativecommons.org/licenses/by/{version}/");
         yield return Credited("ofl-1.1", "SIL Open Font License 1.1", "https://openfontlicense.org/");
         yield return Credited("mit", "MIT License", "https://opensource.org/license/mit");
+        yield return Credited("bsd-3-clause", "BSD 3-Clause License", "https://opensource.org/license/bsd-3-clause");
+        yield return Free("ego-audio", "Ego Audio Commercial Music License", "https://egoaudio.com") with { RedistributionOk = false };
+        // Named by the source registry only: no text stands for them.
+        yield return Free("store-licence", "Store licence (bought; use in games)", null) with { RedistributionOk = false };
+        yield return Free("owner-made", "Made by MindAttic", null) with { RedistributionOk = false };
         yield return Free("sonniss-gdc", "Sonniss GDC Game Audio Bundle licence", "https://sonniss.com/gdc-bundle-license/")
             with { RedistributionOk = false };
         yield return Free("unity-asset-store-eula", "Unity Asset Store EULA", "https://unity.com/legal/as-terms")
@@ -112,6 +119,7 @@ public static partial class LicencePolicy
         yield return Rejected("cc-by-sa", "CC BY-SA");
         yield return Rejected("cc-by-nc-nd", "CC BY-NC-ND");
         yield return Rejected("cc-by-nc-sa", "CC BY-NC-SA");
+        yield return Rejected("non-commercial", "Non-commercial use only");
         yield return Rejected("gpl", "GNU General Public License");
         yield return Rejected("personal-use", "Personal use only");
         yield return Rejected("all-rights-reserved", "All rights reserved");
@@ -169,6 +177,12 @@ public static partial class LicencePolicy
 
     [GeneratedRegex(@"\bmit licen[sc]e\b|\bpermission is hereby granted, free of charge\b", Options)]
     private static partial Regex Mit();
+
+    [GeneratedRegex(@"\bbsd[-\s]3|\bredistribution and use in source and binary forms\b[\s\S]*\bneither the name\b", Options)]
+    private static partial Regex Bsd();
+
+    [GeneratedRegex(@"\bego audio commercial music licen[sc]e\b", Options)]
+    private static partial Regex EgoAudio();
 
     [GeneratedRegex(@"\bsonniss\b[\s\S]*\b(gdc|royalty[-\s]free)\b|\b(gdc|royalty[-\s]free)\b[\s\S]*\bsonniss\b", Options)]
     private static partial Regex Sonniss();
