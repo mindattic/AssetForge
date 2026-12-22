@@ -45,6 +45,9 @@ command prints one line of JSON on success and `assetforge: <message>` on stderr
       WAV, AIFF, FLAC, Ogg and MP3 headers (no ffmpeg); image size without decoding; mesh triangle count (Assimp, up to
       256 MB). What cannot be read stays empty. Images and meshes here are downloads, not owner-made art: only headers are
       read, but Assimp and ImageSharp do parse them, so fetch only from the sources the licence gate accepts.
+    - Unity probe (`PrefabProbe`, `UnityPackageProbe`, AF-T43): lists a `.unitypackage` without extracting it and marks
+      prefabs holding a particle system or a VFX Graph effect as `vfx-prefab` (a binary prefab is unknown). `Extract`
+      writes only into a new folder, skips paths that would leave it and stops at a byte limit.
 - `MindAttic.AssetForge.Cli` (`assetforge`): the command line over the library.
 
 ## Commands
