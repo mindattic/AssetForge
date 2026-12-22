@@ -211,6 +211,15 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
 
     // ---- files ----
 
+    private void Save(List<FileRecord> files)
+    {
+        if (files.Count == 0) return;
+        using var transaction = db.BeginTransaction();
+        foreach (var file in files) db.UpsertFile(file);
+        transaction.Commit();
+        files.Clear();
+    }
+
     private IndexCounts IndexPack(string root, PackRecord pack, IndexCounts counts)
     {
         var folder = Path.Combine(root, pack.Folder);
@@ -223,56 +232,58 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
         var given = SourceNote.Tags(folder);
         var known = db.GetFiles(pack.Id).ToDictionary(f => f.RelPath, StringComparer.Ordinal);
 
-        for (var next = 0; next < files.Count;)
+        // Reading can take minutes and a transaction locks the catalog for every other program: read first, then write.
+        var pending = new List<FileRecord>();
+        var clock = Stopwatch.StartNew();
+        foreach (var relPath in files)
         {
-            using var transaction = db.BeginTransaction();
-            var clock = Stopwatch.StartNew();
-            for (var n = 0; n < FilesPerTransaction && next < files.Count && clock.Elapsed < TimePerTransaction; n++)
+            if (pending.Count >= FilesPerTransaction || clock.Elapsed >= TimePerTransaction)
             {
-                var relPath = files[next++];
-                var reason = packReason ?? rejected.Find(r => relPath.StartsWith(r.Prefix, StringComparison.Ordinal)).Reason;
-                known.Remove(relPath, out var before);
-                // A package's entries are rows under its own path; they live and die with it.
-                var entriesBefore = KindClassifier.FormatOf(relPath) == "unitypackage"
-                    ? known.Values.Where(f => f.RelPath.StartsWith(relPath + "/", StringComparison.Ordinal)).ToList()
-                    : [];
-
-                var info = new FileInfo(Path.Combine(folder, relPath));
-                DateTimeOffset modified = info.LastWriteTimeUtc;
-                if (before is not null && info.Exists && before.Bytes == info.Length && before.Mtime == modified)
-                {
-                    foreach (var entry in entriesBefore) known.Remove(entry.RelPath);
-                    var changed = 0;
-                    foreach (var row in entriesBefore.Prepend(before))
-                    {
-                        // Telling sounds from music needs no reading, so a better rule corrects what is already here.
-                        var kind = ReferenceEquals(row, before) && KindClassifier.IsAudio(row.Format)
-                            ? KindClassifier.Classify($"{pack.Id}/{row.RelPath}", row.DurationSeconds)
-                            : row.Kind;
-                        if (row.QuarantineReason == reason && row.Kind == kind) continue;
-                        var now = row with { Kind = kind, Quarantined = reason is not null, QuarantineReason = reason };
-                        db.UpsertFile(now with { Tags = kind == row.Kind ? row.Tags : Tagger.Tags(now, given) });
-                        changed++;
-                    }
-                    counts = counts with { Updated = counts.Updated + changed, Unchanged = counts.Unchanged + 1 + entriesBefore.Count - changed };
-                    continue;
-                }
-
-                if (Read(pack, relPath, info, modified) is not { } record)
-                {
-                    foreach (var entry in entriesBefore) known.Remove(entry.RelPath);
-                    counts = counts with { Unreadable = counts.Unreadable + 1 };
-                    continue;
-                }
-                foreach (var row in PackageEntries(record, info.FullName).Prepend(record))
-                {
-                    var existed = ReferenceEquals(row, record) ? before is not null : known.Remove(row.RelPath);
-                    db.UpsertFile(row with { Tags = Tagger.Tags(row, given), Quarantined = reason is not null, QuarantineReason = reason });
-                    counts = existed ? counts with { Updated = counts.Updated + 1 } : counts with { Added = counts.Added + 1 };
-                }
+                Save(pending);
+                clock.Restart();
             }
-            transaction.Commit();
+            var reason = packReason ?? rejected.Find(r => relPath.StartsWith(r.Prefix, StringComparison.Ordinal)).Reason;
+            known.Remove(relPath, out var before);
+            // A package's entries are rows under its own path; they live and die with it.
+            var entriesBefore = KindClassifier.FormatOf(relPath) == "unitypackage"
+                ? known.Values.Where(f => f.RelPath.StartsWith(relPath + "/", StringComparison.Ordinal)).ToList()
+                : [];
+
+            var info = new FileInfo(Path.Combine(folder, relPath));
+            DateTimeOffset modified = info.LastWriteTimeUtc;
+            if (before is not null && info.Exists && before.Bytes == info.Length && before.Mtime == modified)
+            {
+                foreach (var entry in entriesBefore) known.Remove(entry.RelPath);
+                var changed = 0;
+                foreach (var row in entriesBefore.Prepend(before))
+                {
+                    // Telling sounds from music needs no reading, so a better rule corrects what is already here.
+                    var kind = ReferenceEquals(row, before) && KindClassifier.IsAudio(row.Format)
+                        ? KindClassifier.Classify($"{pack.Id}/{row.RelPath}", row.DurationSeconds)
+                        : row.Kind;
+                    if (row.QuarantineReason == reason && row.Kind == kind) continue;
+                    var now = row with { Kind = kind, Quarantined = reason is not null, QuarantineReason = reason };
+                    pending.Add(now with { Tags = kind == row.Kind ? row.Tags : Tagger.Tags(now, given) });
+                    changed++;
+                }
+                counts = counts with { Updated = counts.Updated + changed, Unchanged = counts.Unchanged + 1 + entriesBefore.Count - changed };
+                continue;
+            }
+
+            if (Read(pack, relPath, info, modified) is not { } record)
+            {
+                foreach (var entry in entriesBefore) known.Remove(entry.RelPath);
+                counts = counts with { Unreadable = counts.Unreadable + 1 };
+                continue;
+            }
+            foreach (var row in PackageEntries(record, info.FullName).Prepend(record))
+            {
+                var existed = ReferenceEquals(row, record) ? before is not null : known.Remove(row.RelPath);
+                pending.Add(row with { Tags = Tagger.Tags(row, given), Quarantined = reason is not null, QuarantineReason = reason });
+                counts = existed ? counts with { Updated = counts.Updated + 1 } : counts with { Added = counts.Added + 1 };
+            }
         }
+        Save(pending);
         return Drop(known.Values, counts);
     }
 
