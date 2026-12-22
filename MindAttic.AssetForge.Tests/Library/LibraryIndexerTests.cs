@@ -113,6 +113,17 @@ public class LibraryIndexerTests
     }
 
     [Test]
+    public void Index_SkipsGitAndZipLeftovers()
+    {
+        Write("Kenney/impact-sounds/.git/objects/pack", "git");
+        Write("Kenney/impact-sounds/__MACOSX/Audio/._hit.wav", "mac");
+        Write("Kenney/.git/HEAD", "git");
+        using var db = OpenDb();
+        Assert.That(new LibraryIndexer(db).Index("Kenney/impact-sounds").Added, Is.EqualTo(3));
+        Assert.That(db.GetPack("Kenney/.git"), Is.Null);
+    }
+
+    [Test]
     public void Index_UnknownPackIsAnError()
     {
         using var db = OpenDb();

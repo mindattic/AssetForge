@@ -106,7 +106,10 @@ public sealed class LibraryIndexer(LibraryDb db)
         {
             IgnoreInaccessible = true,
             AttributesToSkip = FileAttributes.ReparsePoint | FileAttributes.System | FileAttributes.Hidden,
-        }).Order(StringComparer.OrdinalIgnoreCase);
+        }).Where(path => !IsHousekeeping(Path.GetFileName(path))).Order(StringComparer.OrdinalIgnoreCase);
+
+    // .git, .DS_Store, and the folder macOS adds to its zips: never assets, and a .git can outweigh its pack.
+    private static bool IsHousekeeping(string name) => name.StartsWith('.') || name == "__MACOSX";
 
     // ---- licences ----
 
@@ -167,6 +170,7 @@ public sealed class LibraryIndexer(LibraryDb db)
         var folder = Path.Combine(root, pack.Folder);
         var files = (IsRootPack(pack) ? Directory.EnumerateFiles(folder) : Directory.EnumerateFiles(folder, "*", AllFiles))
             .Select(path => Path.GetRelativePath(folder, path).Replace('\\', '/'))
+            .Where(path => !path.Split('/').Any(IsHousekeeping))
             .Order(StringComparer.Ordinal).ToList();
         var packReason = QuarantineReason(pack);
         var rejected = RejectedSubfolders(folder, files);
