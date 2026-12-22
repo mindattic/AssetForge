@@ -91,6 +91,22 @@ public class LibraryDbTests
     }
 
     [Test]
+    public void Open_RefusesAnotherAppsDatabase()
+    {
+        var path = Path.Combine(_root, "library.db");
+        using (var connection = new SqliteConnection($"Data Source={path};Pooling=False"))
+        {
+            connection.Open();
+            using var command = connection.CreateCommand();
+            command.CommandText = "CREATE TABLE meshes (id INTEGER); INSERT INTO meshes VALUES (1);";
+            command.ExecuteNonQuery();
+        }
+        var before = File.ReadAllBytes(path);
+        Assert.Throws<InvalidDataException>(() => OpenDb().Dispose());
+        Assert.That(File.ReadAllBytes(path), Is.EqualTo(before));
+    }
+
+    [Test]
     public void Upsert_RoundTripsEveryRecord()
     {
         using var db = OpenDb();

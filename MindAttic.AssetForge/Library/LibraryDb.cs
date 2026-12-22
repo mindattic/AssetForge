@@ -8,7 +8,8 @@ namespace MindAttic.AssetForge.Library;
 /// The asset library's catalog (AF-T40): one SQLite file (<c>R:\Assets\library.db</c> by default) holding licences,
 /// sources, packs, files and per-game usages, with an FTS5 index (<c>files_fts</c>) over each file's path words and
 /// tags that triggers keep in step with <c>files</c>. There are no migrations: a catalog written by another schema
-/// version is deleted and created afresh, and <see cref="RecreatedReason"/> says so.
+/// version is deleted and created afresh, and <see cref="RecreatedReason"/> says so. A database that is not a catalog is
+/// refused.
 /// </summary>
 public sealed class LibraryDb : IDisposable
 {
@@ -60,8 +61,11 @@ public sealed class LibraryDb : IDisposable
         if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
 
         string? recreatedReason = null;
+        // Asked before connecting: that alone creates the file and writes its header.
+        var existed = File.Exists(path) && new FileInfo(path).Length > 0;
+        if (existed) RequireCatalog(path);
         var connection = Connect(path);
-        if (File.Exists(path) && new FileInfo(path).Length > 0)
+        if (existed)
         {
             var found = Convert.ToInt32(Scalar(connection, "PRAGMA user_version"), CultureInfo.InvariantCulture);
             if (found != SchemaVersion)
@@ -77,6 +81,22 @@ public sealed class LibraryDb : IDisposable
         if (Convert.ToInt32(Scalar(connection, "PRAGMA user_version"), CultureInfo.InvariantCulture) != SchemaVersion)
             CreateSchema(connection);
         return new LibraryDb(options, connection, recreatedReason);
+    }
+
+    // Another version's catalog is deleted and recreated, so a database that is not a catalog at all must be refused.
+    private static void RequireCatalog(string path)
+    {
+        using var connection = new SqliteConnection(new SqliteConnectionStringBuilder
+        {
+            DataSource = path, Mode = SqliteOpenMode.ReadOnly, Pooling = false,
+        }.ToString());
+        connection.Open();
+        // An empty database is a catalog whose creation was cut short.
+        var isCatalog = Convert.ToInt32(Scalar(connection, """
+            SELECT COUNT(*) = 0 OR SUM(type = 'table' AND name IN ('licences', 'sources', 'packs', 'files', 'usages')) = 5
+            FROM sqlite_master
+            """), CultureInfo.InvariantCulture);
+        if (isCatalog == 0) throw new InvalidDataException($"{path} is not an asset library catalog: left untouched");
     }
 
     /// <inheritdoc />
