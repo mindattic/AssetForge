@@ -141,6 +141,8 @@ assetforge library audit
 ```
 
 - `index` prints counts: `{"packs":1,"added":16,"updated":0,"unchanged":0,"removed":0,"missingInUse":0,"unreadable":0,"quarantined":0,"duplicates":0}`.
+- `index` counts triangles in a child process, because some damaged models crash the native importer. A model that crashes
+  it, or takes over a minute, is named on stderr and catalogued without a count (AF-T68).
 - `search` finds files whose path words or tags start with every word given. `--kind` is one of `sfx`, `music`,
   `vfx-prefab`, `vfx-texture`, `sprite`, `mesh`, `texture`, `material`, `font`, `icon`, `shader`, `anim`, `other`.
 - `show` and `use` take a file's id, its full path, or its path under the root. `use` replaces the file a cue had, and warns

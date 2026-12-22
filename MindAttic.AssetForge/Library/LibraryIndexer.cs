@@ -30,7 +30,10 @@ public sealed record IndexCounts
 /// Brings the catalog in line with the store (AF-T44): <c>&lt;root&gt;\&lt;source&gt;\&lt;pack&gt;\...</c>, a source's loose
 /// files being its pack <c>_root</c>. Only the catalog is written; nothing on disk is ever changed.
 /// </summary>
-public sealed class LibraryIndexer(LibraryDb db)
+/// <param name="db">The catalog.</param>
+/// <param name="countTriangles">Counts a model's triangles; <see cref="MeshProbe.Probe"/> unless given. That one runs in
+/// this process, which some damaged models end: pass <see cref="MeshWorker.Count"/> to index files of any origin.</param>
+public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriangles = null)
 {
     /// <summary>The pack holding a source folder's own loose files.</summary>
     public const string RootPack = "_root";
@@ -221,7 +224,7 @@ public sealed class LibraryIndexer(LibraryDb db)
         return Drop(known.Values, counts);
     }
 
-    private static FileRecord? Read(PackRecord pack, string relPath, FileInfo info, DateTimeOffset modified)
+    private FileRecord? Read(PackRecord pack, string relPath, FileInfo info, DateTimeOffset modified)
     {
         try
         {
@@ -230,7 +233,7 @@ public sealed class LibraryIndexer(LibraryDb db)
             var record = FileProbe.Fill(new FileRecord
             {
                 PackId = pack.Id, RelPath = relPath, Bytes = info.Length, Mtime = modified, Sha256 = hash,
-            }, info.FullName);
+            }, info.FullName, countTriangles);
             return record.Format == "prefab" && PrefabProbe.Probe(info.FullName) is { } prefab
                 ? record with { Kind = prefab.Kind, HasParticleSystem = prefab.HasParticleSystem }
                 : record;

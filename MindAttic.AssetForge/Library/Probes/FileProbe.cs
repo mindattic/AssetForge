@@ -4,8 +4,9 @@ namespace MindAttic.AssetForge.Library.Probes;
 public static class FileProbe
 {
     /// <summary><paramref name="file"/> with its probed fields set from the file at <paramref name="fullPath"/>;
-    /// what cannot be read stays null.</summary>
-    public static FileRecord Fill(FileRecord file, string fullPath)
+    /// what cannot be read stays null. <paramref name="countTriangles"/> replaces <see cref="MeshProbe.Probe"/>, whose
+    /// native importer can end the process on a damaged model.</summary>
+    public static FileRecord Fill(FileRecord file, string fullPath, Func<string, int?>? countTriangles = null)
     {
         var format = KindClassifier.FormatOf(file.RelPath);
         var audio = KindClassifier.IsAudio(format) ? AudioProbe.Probe(fullPath) : null;
@@ -20,7 +21,7 @@ public static class FileProbe
             SampleRate = audio?.SampleRate,
             Width = image?.Width,
             Height = image?.Height,
-            TriCount = KindClassifier.IsMesh(format) ? MeshProbe.Probe(fullPath) : null,
+            TriCount = KindClassifier.IsMesh(format) ? (countTriangles ?? MeshProbe.Probe)(fullPath) : null,
         };
     }
 }

@@ -2,6 +2,7 @@ using System.Text.Json;
 using MindAttic.AssetForge.Background;
 using MindAttic.AssetForge.Cli;
 using MindAttic.AssetForge.Crop;
+using MindAttic.AssetForge.Library.Probes;
 using MindAttic.AssetForge.Mesh;
 using SixLabors.ImageSharp;
 using SixLabors.ImageSharp.PixelFormats;
@@ -20,6 +21,7 @@ try
         case "crop": return RunCrop(args[1..]);
         case "cut": return RunCut(args[1..]);
         case "mesh": return RunMesh(args[1..]);
+        case MeshWorker.Argument: MeshWorker.Serve(Console.In, Console.Out); return 0;
         case "library": return LibraryCommands.Run(LibraryCommands.Parse(args[1..]), Console.Out, Console.Error);
         default:
             PrintUsage();

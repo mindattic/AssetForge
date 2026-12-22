@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MindAttic.AssetForge.Library;
+using MindAttic.AssetForge.Library.Probes;
 
 namespace MindAttic.AssetForge.Cli;
 
@@ -74,7 +76,7 @@ internal static class LibraryCommands
         if (db.RecreatedReason is { } reason) log.WriteLine($"assetforge: {reason}");
         object result = command switch
         {
-            IndexCommand index => new LibraryIndexer(db).Index(index.Pack, pack => log.WriteLine($"indexing {pack}")),
+            IndexCommand index => Index(db, index, log),
             SearchCommand search => Search(db, search),
             ShowCommand show => Show(db, show.File),
             UseCommand use => Use(db, use),
@@ -84,6 +86,23 @@ internal static class LibraryCommands
         };
         output.WriteLine(JsonSerializer.Serialize(result, result.GetType(), Json));
         return result is Audit { Ok: false } ? 1 : 0;
+    }
+
+    private static IndexCounts Index(LibraryDb db, IndexCommand index, TextWriter log)
+    {
+        using var worker = new MeshWorker(StartWorker, onFailure: failure => log.WriteLine($"assetforge: {failure}"));
+        return new LibraryIndexer(db, worker.Count).Index(index.Pack, pack => log.WriteLine($"indexing {pack}"));
+    }
+
+    // This program again, as its own worker. Under "dotnet assetforge.dll" the process is dotnet, so the dll goes first.
+    private static ProcessStartInfo StartWorker()
+    {
+        var program = Environment.ProcessPath ?? throw new InvalidOperationException("this program's path is unknown");
+        var start = new ProcessStartInfo(program);
+        if (Path.GetFileNameWithoutExtension(program).Equals("dotnet", StringComparison.OrdinalIgnoreCase))
+            start.ArgumentList.Add(Environment.GetCommandLineArgs()[0]);
+        start.ArgumentList.Add(MeshWorker.Argument);
+        return start;
     }
 
     private static object Search(LibraryDb db, SearchCommand search)
