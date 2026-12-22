@@ -37,6 +37,10 @@ command prints one line of JSON on success and `assetforge: <message>` on stderr
     words and tags kept in step by triggers. Typed upserts and reads, and `Search(words, filter)` with kind, maximum
     seconds, licence and quarantine filters, ranked by bm25 with the licence in force (the pack's, else the source's)
     joined. No migrations: a catalog of another schema version is recreated and `RecreatedReason` says so.
+  - Asset library (`Library/`, AF-T38): a SQLite catalog of the free game assets under `R:\Assets` (`LibraryDb`).
+    - Licence gate (`LicencePolicy`, `LicenceDetector`, AF-T41): CC0, public domain, CC-BY, OFL, MIT, Sonniss GDC and the
+      Unity Asset Store EULA are usable (the last two never redistributable); NC, ND, SA, GPL, personal-use and
+      all-rights-reserved are rejected; no licence text, or texts that disagree, is unknown and never used.
 - `MindAttic.AssetForge.Cli` (`assetforge`): the command line over the library.
 
 ## Commands
