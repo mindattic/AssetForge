@@ -220,6 +220,7 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
             .Order(StringComparer.Ordinal).ToList();
         var packReason = QuarantineReason(pack);
         var rejected = RejectedSubfolders(folder, files);
+        var given = SourceNote.Tags(folder);
         var known = db.GetFiles(pack.Id).ToDictionary(f => f.RelPath, StringComparer.Ordinal);
 
         for (var next = 0; next < files.Count;)
@@ -250,7 +251,7 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
                             : row.Kind;
                         if (row.QuarantineReason == reason && row.Kind == kind) continue;
                         var now = row with { Kind = kind, Quarantined = reason is not null, QuarantineReason = reason };
-                        db.UpsertFile(now with { Tags = kind == row.Kind ? row.Tags : Tagger.Tags(now) });
+                        db.UpsertFile(now with { Tags = kind == row.Kind ? row.Tags : Tagger.Tags(now, given) });
                         changed++;
                     }
                     counts = counts with { Updated = counts.Updated + changed, Unchanged = counts.Unchanged + 1 + entriesBefore.Count - changed };
@@ -266,7 +267,7 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
                 foreach (var row in PackageEntries(record, info.FullName).Prepend(record))
                 {
                     var existed = ReferenceEquals(row, record) ? before is not null : known.Remove(row.RelPath);
-                    db.UpsertFile(row with { Tags = Tagger.Tags(row), Quarantined = reason is not null, QuarantineReason = reason });
+                    db.UpsertFile(row with { Tags = Tagger.Tags(row, given), Quarantined = reason is not null, QuarantineReason = reason });
                     counts = existed ? counts with { Updated = counts.Updated + 1 } : counts with { Added = counts.Added + 1 };
                 }
             }

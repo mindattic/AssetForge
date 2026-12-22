@@ -149,6 +149,8 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
             }
         }
 
+        SourceNote.Write(unpacked, pack.Title ?? pack.Name, LicencePolicy.Known[pack.LicenceId ?? source.LicenceId],
+            pack.AttributionLine ?? source.AttributionLine, pack.Url, pack.Tags);
         // Recorded before the move: stopped in between, the pack has no folder and is simply fetched again.
         db.UpsertPack(new PackRecord
         {

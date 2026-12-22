@@ -120,6 +120,7 @@ The owner's request of 2026-12-16; its epic, and whether it moves to its own rep
 - AF-T48 Registry of the sources already in `R:\Assets` (`known-sources.json`): built.
 - AF-T47 Fetch infrastructure (`library fetch`, `library sources`): built.
 - AF-T49 Sonniss GDC bundles imported from local zips: built.
+- AF-T54 ambientCG materials, decals and HDRIs (CC0) from its API: built.
 - Open: AF-T50 to AF-T61 the sources.
 
 ## 5. Non-functional requirements

@@ -30,6 +30,8 @@ public sealed record FetchPack
     public string? AttributionLine { get; init; }
     /// <summary>Its download size, when the source tells.</summary>
     public long? Bytes { get; init; }
+    /// <summary>What the source says is in it, for searching.</summary>
+    public IReadOnlyList<string> Tags { get; init; } = [];
 }
 
 /// <summary>A site or collection packs can be fetched from. It only lists: <see cref="FetchRunner"/> does the work.</summary>
@@ -87,6 +89,7 @@ public static class FetchAdapters
     public static IReadOnlyDictionary<string, Func<string?, IFetchAdapter>> All { get; } =
         new Dictionary<string, Func<string?, IFetchAdapter>>(StringComparer.OrdinalIgnoreCase)
         {
+            [AmbientCgAdapter.Id] = _ => new AmbientCgAdapter(),
             [SonnissAdapter.Id] = from => new SonnissAdapter(from),
         };
 }

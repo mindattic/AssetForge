@@ -15,8 +15,9 @@ public static class Tagger
          "pack packs package bundle collection free sample samples demo root unitypackage").Split(' '),
         StringComparer.Ordinal);
 
-    /// <summary>Lower-case tags without repeats, path words first, then what the probes measured.</summary>
-    public static IReadOnlyList<string> Tags(FileRecord file)
+    /// <summary>Lower-case tags without repeats: path words, then <paramref name="given"/> (what the source says of the
+    /// pack), then what the probes measured.</summary>
+    public static IReadOnlyList<string> Tags(FileRecord file, IEnumerable<string>? given = null)
     {
         var tags = new List<string>();
         void Add(string tag)
@@ -25,7 +26,9 @@ public static class Tagger
         }
 
         var path = $"{file.PackId}/{Path.ChangeExtension(file.RelPath, null)}";
-        foreach (var word in LibraryDb.PathWords(path, includeJoined: false))
+        var words = LibraryDb.PathWords(path, includeJoined: false)
+            .Concat((given ?? []).SelectMany(tag => LibraryDb.PathWords(tag, includeJoined: false)));
+        foreach (var word in words)
             if (word.Length > 1 && !Noise.Contains(word) && !word.All(char.IsDigit))
                 Add(Singular(word));
 
