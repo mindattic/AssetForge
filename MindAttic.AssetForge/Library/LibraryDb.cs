@@ -27,6 +27,14 @@ public sealed class LibraryDb : IDisposable
     private const string LicenceColumns =
         "l.id, l.name, l.url, l.attribution_required, l.commercial_ok, l.redistribution_ok, l.verdict";
 
+    // A file with its pack, source and the licence and credit line in force; read by ReadHit.
+    private const string HitColumns =
+        FileColumns + ", p.name, p.source_id, p.folder, COALESCE(p.attribution_line, s.attribution_line), " + LicenceColumns;
+    private const int HitColumnCount = FileColumnCount + 4 + 7;
+    private const string HitJoins =
+        "JOIN packs p ON p.id = f.pack_id JOIN sources s ON s.id = p.source_id " +
+        "LEFT JOIN licences l ON l.id = COALESCE(p.licence_id, s.licence_id)";
+
     private readonly SqliteConnection _connection;
 
     private LibraryDb(LibraryOptions options, SqliteConnection connection, string? recreatedReason)
@@ -263,14 +271,35 @@ public sealed class LibraryDb : IDisposable
     /// <summary>Every usage a game has recorded, by cue.</summary>
     public IReadOnlyList<UsageRecord> GetUsages(string game) =>
         Query("SELECT game, file_id, cue_id, added_at FROM usages WHERE game = $game ORDER BY cue_id",
-            r => new UsageRecord
-            {
-                Game = r.GetString(0),
-                FileId = r.GetInt64(1),
-                CueId = r.GetString(2),
-                AddedAt = NullableDate(r, 3) ?? default,
-            },
+            ReadUsage,
             ("$game", game));
+
+    /// <summary>
+    /// Records that a game uses a file (by id or path) for a cue, and returns the file. Refused, with the reason, when
+    /// the file is not in the catalog, is quarantined, or its licence does not allow use.
+    /// </summary>
+    public LibraryHit Use(string game, string fileIdOrPath, string cue)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(game);
+        ArgumentException.ThrowIfNullOrWhiteSpace(cue);
+        var hit = FindHit(fileIdOrPath)
+            ?? throw new InvalidOperationException($"\"{fileIdOrPath}\" is not in the catalog");
+        if (hit.File.Quarantined)
+            throw new InvalidOperationException($"{hit.FullPath} is quarantined: {hit.File.QuarantineReason}");
+        if (!LicencePolicy.IsUsable(hit.Licence))
+            throw new InvalidOperationException($"{hit.FullPath} has no accepted licence ({hit.Licence?.Name ?? "none"})");
+        UpsertUsage(new UsageRecord { Game = game, FileId = hit.File.Id, CueId = cue });
+        return hit;
+    }
+
+    /// <summary>Every game with a recorded usage.</summary>
+    public IReadOnlyList<string> GetGames() =>
+        Query("SELECT DISTINCT game FROM usages ORDER BY game", r => r.GetString(0));
+
+    /// <summary>Every usage of a file, by game and cue.</summary>
+    public IReadOnlyList<UsageRecord> GetUsagesOf(long fileId) =>
+        Query("SELECT game, file_id, cue_id, added_at FROM usages WHERE file_id = $file ORDER BY game, cue_id",
+            ReadUsage, ("$file", fileId));
 
     // ---- search ----
 
@@ -318,33 +347,43 @@ public sealed class LibraryDb : IDisposable
             parameters.Add(("$licence", licenceId));
         }
 
-        var sql = $"""
-            SELECT {FileColumns}, p.name, p.source_id, p.folder, COALESCE(p.attribution_line, s.attribution_line),
-                {rank} AS rank, {LicenceColumns}
-            FROM {from}
-            JOIN packs p ON p.id = f.pack_id
-            JOIN sources s ON s.id = p.source_id
-            LEFT JOIN licences l ON l.id = COALESCE(p.licence_id, s.licence_id)
+        return Query($"""
+            SELECT {HitColumns}, {rank} AS rank
+            FROM {from} {HitJoins}
             {(where.Count > 0 ? "WHERE " + string.Join(" AND ", where) : "")}
             ORDER BY {order}
             LIMIT $limit
-            """;
-        return Query(sql, r =>
-        {
-            var file = ReadFile(r, 0);
-            var c = FileColumnCount;
-            return new LibraryHit
-            {
-                File = file,
-                PackName = r.GetString(c),
-                SourceId = r.GetString(c + 1),
-                FullPath = Path.Combine(Options.Root, r.GetString(c + 2), file.RelPath.Replace('/', Path.DirectorySeparatorChar)),
-                AttributionLine = NullableString(r, c + 3),
-                Rank = r.GetDouble(c + 4),
-                Licence = r.IsDBNull(c + 5) ? null : ReadLicence(r, c + 5),
-            };
-        }, parameters.ToArray());
+            """, r => ReadHit(r) with { Rank = r.GetDouble(HitColumnCount) }, parameters.ToArray());
     }
+
+    /// <summary>The file with this id, with its pack, source and licence, or null.</summary>
+    public LibraryHit? GetHit(long id) =>
+        QuerySingle($"SELECT {HitColumns} FROM files f {HitJoins} WHERE f.id = $id", ReadHit, ("$id", id));
+
+    /// <summary>The file with this id or path (full, or relative to the store root), or null.</summary>
+    public LibraryHit? FindHit(string idOrPath)
+    {
+        if (long.TryParse(idOrPath, NumberStyles.None, CultureInfo.InvariantCulture, out var id)) return GetHit(id);
+        var root = Path.GetFullPath(Options.Root);
+        var path = Path.GetRelativePath(root, Path.GetFullPath(idOrPath, root)).Replace('\\', '/');
+        return QuerySingle($"""
+            SELECT {HitColumns} FROM files f {HitJoins}
+            WHERE replace(p.folder, '\', '/') || '/' || f.rel_path = $path COLLATE NOCASE
+            """, ReadHit, ("$path", path));
+    }
+
+    /// <summary>The other files with the same content as this one.</summary>
+    public IReadOnlyList<LibraryHit> GetDuplicates(FileRecord file) =>
+        Query($"SELECT {HitColumns} FROM files f {HitJoins} WHERE f.sha256 = $sha AND f.id <> $id ORDER BY f.id",
+            ReadHit, ("$sha", file.Sha256), ("$id", file.Id));
+
+    /// <summary>Quarantined files counted by pack and reason.</summary>
+    public IReadOnlyList<QuarantinedFiles> GetQuarantined() =>
+        Query("""
+            SELECT pack_id, COALESCE(quarantine_reason, ''), COUNT(*) FROM files WHERE quarantined = 1
+            GROUP BY pack_id, quarantine_reason ORDER BY pack_id, quarantine_reason
+            """,
+            r => new QuarantinedFiles(r.GetString(0), r.GetString(1), r.GetInt32(2)));
 
     // "SwordSwing" matches both words or the joined one ("4k" is a tag, but splits into "4" and "k"); a plural also
     // finds the singular, whose prefix it is searched by.
@@ -571,6 +610,29 @@ public sealed class LibraryDb : IDisposable
         Tags = r.GetString(c + 16).Split(' ', StringSplitOptions.RemoveEmptyEntries),
         Quarantined = r.GetBoolean(c + 17),
         QuarantineReason = NullableString(r, c + 18),
+    };
+
+    private LibraryHit ReadHit(SqliteDataReader r)
+    {
+        var file = ReadFile(r, 0);
+        const int c = FileColumnCount;
+        return new LibraryHit
+        {
+            File = file,
+            PackName = r.GetString(c),
+            SourceId = r.GetString(c + 1),
+            FullPath = Path.Combine(Options.Root, r.GetString(c + 2), file.RelPath.Replace('/', Path.DirectorySeparatorChar)),
+            AttributionLine = NullableString(r, c + 3),
+            Licence = r.IsDBNull(c + 4) ? null : ReadLicence(r, c + 4),
+        };
+    }
+
+    private static UsageRecord ReadUsage(SqliteDataReader r) => new()
+    {
+        Game = r.GetString(0),
+        FileId = r.GetInt64(1),
+        CueId = r.GetString(2),
+        AddedAt = NullableDate(r, 3) ?? default,
     };
 
     private static PackRecord ReadPack(SqliteDataReader r) => new()

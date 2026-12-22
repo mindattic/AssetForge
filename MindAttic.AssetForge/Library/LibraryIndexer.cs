@@ -35,6 +35,9 @@ public sealed class LibraryIndexer(LibraryDb db)
     /// <summary>The pack holding a source folder's own loose files.</summary>
     public const string RootPack = "_root";
 
+    /// <summary>The quarantine reason of files no licence was found for.</summary>
+    public const string NoKnownLicence = "no known licence";
+
     private const int FilesPerTransaction = 500;
 
     private static readonly EnumerationOptions AllFiles = new()
@@ -141,7 +144,7 @@ public sealed class LibraryIndexer(LibraryDb db)
     {
         var source = db.GetSource(pack.SourceId)!;
         var licence = db.GetLicence(pack.LicenceId ?? source.LicenceId);
-        if (licence is null || licence.Verdict == LicenceVerdict.Unknown) return "no known licence";
+        if (licence is null || licence.Verdict == LicenceVerdict.Unknown) return NoKnownLicence;
         if (!LicencePolicy.IsUsable(licence)) return $"licence not accepted: {licence.Name}";
         return licence.AttributionRequired && string.IsNullOrWhiteSpace(pack.AttributionLine ?? source.AttributionLine)
             ? $"{licence.Name} needs a credit line and none is known"

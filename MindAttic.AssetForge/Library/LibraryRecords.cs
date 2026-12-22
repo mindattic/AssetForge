@@ -206,6 +206,9 @@ public sealed record LibraryHit
     public double Rank { get; init; }
 }
 
+/// <summary>How many of a pack's files are quarantined for one reason.</summary>
+public sealed record QuarantinedFiles(string PackId, string Reason, int Files);
+
 /// <summary>The filters <see cref="LibraryDb.Search"/> takes beside its words.</summary>
 public sealed record LibrarySearch
 {

@@ -52,6 +52,9 @@ command prints one line of JSON on success and `assetforge: <message>` on stderr
       `_root`), reads only files whose size or write time changed, tags them, links byte-for-byte duplicates and
       quarantines every file without an accepted licence, with the reason. It writes only the catalog, never the store. A
       file gone from disk leaves the catalog unless a game uses it.
+    - Usages (`LibraryDb.Use`, `Credits`, `Audit`, AF-T45): a game's use of a file is recorded per cue and refused for a
+      quarantined file; credits list every pack that needs attribution and thank the rest; the audit names used files that
+      are not allowed, not redistributable, gone from disk, or the same content under two cues.
 - `MindAttic.AssetForge.Cli` (`assetforge`): the command line over the library.
 
 ## Commands
