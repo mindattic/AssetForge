@@ -16,7 +16,8 @@ every project's own import scripts.
 ## 2. Scope boundary
 ### 2.1 In the product
 Background cleanup with per-file mode override; face and figure crop framing; static and skinned mesh normalisation to
-glTF 2.0; the `assetforge` CLI; an R: install through the shared run menu.
+glTF 2.0; the asset library: a catalog of free game assets on disk, gated by licence, with search, usages, credits and
+audit (AF-T38); the `assetforge` CLI; an R: install through the shared run menu.
 ### 2.2 Never in the product
 - **Project-specific logic** (a game's class lists, UI geometry, import orchestration): it belongs in the consuming
   repo, calling AssetForge (AGENTS.md rule).
@@ -109,6 +110,14 @@ Open tickets filed after the last spec pass, listed under their parent until the
 - Under **(none)** 
   - AF-T29 () MS-164 check #2 (exists) fails: assetforge installed at R:\MindAttic\Apps\AssetF
 
+### Asset library: free game assets, found by what they are and safe to ship (AF-T38)
+The owner's request of 2026-12-16; its epic, and whether it moves to its own repo, wait on AF-T62.
+- AF-T40 Catalog: built. AF-T41 Licence gate: built. AF-T42 Media probes: built. AF-T43 Unity package and prefab probe:
+  built. AF-T44 Indexer: built. AF-T45 Usages, credits and audit: built. AF-T46 `assetforge library` commands: built.
+  Acceptance: Given packs under the store root, when `library index` runs, then every file is searchable, and one with no
+  accepted licence is quarantined and `library use` refuses it.
+- Open: AF-T47 fetching, AF-T48 indexing what is already in `R:\Assets`, AF-T49 to AF-T61 the sources.
+
 ## 5. Non-functional requirements
 .NET 10; offline; no network calls; deterministic output for the same input and options; NUnit tests
 (`MindAttic.AssetForge.Tests`).
@@ -135,3 +144,4 @@ at a stable, documented version their consumers use.
 | 2026-12-01 | Build phase: AF-T21 licences recorded; the stale ImageSharp v4 commercial-licence note removed | MAT-T484 |
 | 2026-12-01 | Build phase: AF-T23 docs current (install, every command and its output, consumers, licences); AGENTS.md purpose line | MAT-T484 |
 | 2026-12-01 | Build phase: membranes AF-T34 and AF-T33 closed on a recorded run against the installed CLI; ledger 18 of 18 | MAT-T484 |
+| 2026-12-22 | Asset library (AF-T38, owner 2026-12-16) added to scope: catalog, licence gate, probes, indexer, usages, credits, audit and CLI built | AF-T46 |

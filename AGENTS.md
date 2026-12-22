@@ -5,7 +5,8 @@ Shared workflow: read [`../MINDATTIC_AGENT.md`](../MINDATTIC_AGENT.md) and `../m
 ## Purpose
 
 Shared art-pipeline tooling for MindAttic projects, so background cleanup / crop framing / mesh
-normalization aren't re-solved inside every game repo. Installed at `<Release folder>\AssetForge\assetforge.exe`
+normalization aren't re-solved inside every game repo, plus the asset library: a licence-gated catalog of the free
+game assets under `R:\Assets` (`assetforge library`). Installed at `<Release folder>\AssetForge\assetforge.exe`
 by `run.bat`; consumers: GridGame.Unity's portraits through GridGame.Studio (`assetforge cut`) and SpaceGod.Unreal's
 mesh imports (`mesh normalize --engine unreal`). Full docs: `docs/overview.md`.
 

@@ -4,6 +4,10 @@
     <ProjectReference Include="..\MindAttic.AssetForge\MindAttic.AssetForge.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="MindAttic.AssetForge.Tests" />
+  </ItemGroup>
+
   <PropertyGroup>
     <ApplicationIcon>..\assets\icon.ico</ApplicationIcon>
     <OutputType>Exe</OutputType>

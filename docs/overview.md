@@ -118,6 +118,35 @@ about the vertical, then writes glTF 2.0. Prints `{"normalized":true,"outputPath
 - **Skinned and animated glTF** is read and written natively (SharpGLTF): the transform is applied above the scene's
   root nodes, so skins and clips play unchanged. A skinned mesh node at the scene root follows its joints instead.
 
+### library
+
+The asset library (AF-T38): find a free game asset by what it is, use only what its licence allows, and credit it.
+
+- **Store**: `<root>\<source>\<pack>\...`, unzipped; the root is `R:\Assets` unless `--root` names another. Commands never
+  change it.
+- **Catalog**: `<root>\library.db` (`--db` for another file), SQLite: `licences`, `sources`, `packs`, `files` (kind,
+  format, size, hash, length, dimensions, triangles, tags, quarantine reason), `usages` (game, cue, file) and a
+  full-text index. A catalog of another schema version is recreated empty; a file that is not a catalog is refused.
+- **Licence gate**: a pack's licence is what its own licence, readme or credits files say, else its source's. Accepted: CC0,
+  public domain, CC-BY, OFL, MIT, Sonniss GDC, Unity Asset Store EULA. Everything else, and a CC-BY, OFL or MIT pack whose
+  author is not named, is quarantined: left out of searches and refused by `use`.
+
+```
+assetforge library index   [--pack <source>/<pack>]
+assetforge library search  "sword swing" --kind sfx --max-seconds 2 --licence cc0 --limit 20 [--include-quarantined]
+assetforge library show    1234
+assetforge library use     my-game Kenney/impact-sounds/Audio/hit.ogg sword-hit
+assetforge library credits my-game --out credits.md [--format md|txt]
+assetforge library audit
+```
+
+- `index` prints counts: `{"packs":1,"added":16,"updated":0,"unchanged":0,"removed":0,"missingInUse":0,"unreadable":0,"quarantined":0,"duplicates":0}`.
+- `search` finds files whose path words or tags start with every word given. `--kind` is one of `sfx`, `music`,
+  `vfx-prefab`, `vfx-texture`, `sprite`, `mesh`, `texture`, `material`, `font`, `icon`, `shader`, `anim`, `other`.
+- `show` and `use` take a file's id, its full path, or its path under the root. `use` replaces the file a cue had, and warns
+  when the file must stay in a private repo.
+- `credits` prints the text in its JSON, or writes it to `--out`. `audit` exits 1 when a game uses a file it may not.
+
 ## Consumers
 
 - GridGame.Unity's portrait art (`Assets/Convergence/Resources/Portraits`), through GridGame.Studio's import tools,

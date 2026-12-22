@@ -24,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MindAttic.AssetForge\MindAttic.AssetForge.csproj" />
+    <ProjectReference Include="..\MindAttic.AssetForge.Cli\MindAttic.AssetForge.Cli.csproj" />
   </ItemGroup>
 
 </Project>

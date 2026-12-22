@@ -1,5 +1,6 @@
 using System.Text.Json;
 using MindAttic.AssetForge.Background;
+using MindAttic.AssetForge.Cli;
 using MindAttic.AssetForge.Crop;
 using MindAttic.AssetForge.Mesh;
 using SixLabors.ImageSharp;
@@ -19,6 +20,7 @@ try
         case "crop": return RunCrop(args[1..]);
         case "cut": return RunCut(args[1..]);
         case "mesh": return RunMesh(args[1..]);
+        case "library": return LibraryCommands.Run(LibraryCommands.Parse(args[1..]), Console.Out, Console.Error);
         default:
             PrintUsage();
             return 1;
@@ -43,6 +45,7 @@ static void PrintUsage()
             (--target-length is in the engine's units: metres for gltf, unity and godot, centimetres for unreal)
             (writes binary glTF when <output> ends in .glb, else .gltf; the printed outputPath is the file written)
         """);
+    Console.Error.WriteLine(LibraryCommands.Usage);
 }
 
 static string? OptionalArg(string[] rest, string flag)
