@@ -47,6 +47,9 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
 
     private const int FilesPerTransaction = 500;
 
+    /// <summary>Hashing reads this much at once: on a hard disk others are using, small reads were ten times slower.</summary>
+    private const int HashBuffer = 4 * 1024 * 1024;
+
     /// <summary>Large files are slow to read, so work is also saved this often: a stopped run loses little.</summary>
     private static readonly TimeSpan TimePerTransaction = TimeSpan.FromSeconds(10);
 
@@ -269,7 +272,8 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
         try
         {
             string hash;
-            using (var stream = info.OpenRead()) hash = Convert.ToHexStringLower(SHA256.HashData(stream));
+            using (var stream = new FileStream(info.FullName, FileMode.Open, FileAccess.Read, FileShare.Read,
+                (int)Math.Clamp(info.Length, 1, HashBuffer), FileOptions.SequentialScan)) hash = Convert.ToHexStringLower(SHA256.HashData(stream));
             var record = FileProbe.Fill(new FileRecord
             {
                 PackId = pack.Id, RelPath = relPath, Bytes = info.Length, Mtime = modified, Sha256 = hash,
