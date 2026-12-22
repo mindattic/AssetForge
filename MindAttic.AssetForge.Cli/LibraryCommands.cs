@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MindAttic.AssetForge.Library;
+using MindAttic.AssetForge.Library.Fetch;
 using MindAttic.AssetForge.Library.Probes;
 
 namespace MindAttic.AssetForge.Cli;
@@ -11,6 +12,8 @@ namespace MindAttic.AssetForge.Cli;
 internal abstract record LibraryCommand(LibraryOptions Options);
 
 internal sealed record IndexCommand(LibraryOptions Options, string? Pack) : LibraryCommand(Options);
+internal sealed record SourcesCommand(LibraryOptions Options) : LibraryCommand(Options);
+internal sealed record FetchCommand(LibraryOptions Options, string Source, string? Pack, bool DryRun, long? MaxBytes) : LibraryCommand(Options);
 internal sealed record SearchCommand(LibraryOptions Options, string Words, LibrarySearch Filter) : LibraryCommand(Options);
 internal sealed record ShowCommand(LibraryOptions Options, string File) : LibraryCommand(Options);
 internal sealed record UseCommand(LibraryOptions Options, string Game, string File, string Cue) : LibraryCommand(Options);
@@ -23,12 +26,15 @@ internal static class LibraryCommands
 {
     public const string Usage = """
           assetforge library index   [--pack <source>/<pack>]
+          assetforge library sources
+          assetforge library fetch   <source> [--pack <pack>] [--max-gb 20] [--dry-run]
           assetforge library search  "<words>" [--kind sfx] [--max-seconds 2] [--licence cc0] [--limit 20] [--include-quarantined]
           assetforge library show    <file id|path>
           assetforge library use     <game> <file id|path> <cue>
           assetforge library credits <game> [--out credits.md] [--format md|txt]
           assetforge library audit
-            (all take [--root R:\Assets] [--db <root>\library.db]; audit exits 1 when a game uses a file it may not)
+            (all take [--root R:\Assets] [--db <root>\library.db]; audit exits 1 when a game uses a file it may not,
+            fetch when a pack failed or the run had to stop)
         """;
 
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
@@ -40,12 +46,15 @@ internal static class LibraryCommands
     /// <summary>Reads the arguments after <c>library</c>; throws <see cref="ArgumentException"/> naming what is wrong.</summary>
     public static LibraryCommand Parse(string[] args)
     {
-        if (args.Length == 0) throw new ArgumentException("library needs a command: index, search, show, use, credits or audit");
+        if (args.Length == 0) throw new ArgumentException("library needs a command: index, sources, fetch, search, show, use, credits or audit");
         var line = new Arguments(args[1..]);
         var options = new LibraryOptions { Root = line.Take("--root") ?? LibraryOptions.DefaultRoot, CatalogPath = line.Take("--db") };
         LibraryCommand command = args[0] switch
         {
             "index" => new IndexCommand(options, line.Take("--pack")),
+            "sources" => new SourcesCommand(options),
+            "fetch" => new FetchCommand(options, line.Next("source"), line.Take("--pack"), line.Flag("--dry-run"),
+                line.Take("--max-gb") is { } gb ? (long)(ParseNumber("--max-gb", gb) * 1e9) : null),
             "search" => new SearchCommand(options, line.Next("words"), new LibrarySearch
             {
                 Kind = line.Take("--kind") is { } kind ? ParseKind(kind) : null,
@@ -67,9 +76,16 @@ internal static class LibraryCommands
     /// <summary>Runs a command and returns the exit code.</summary>
     public static int Run(LibraryCommand command, TextWriter output, TextWriter log)
     {
+        if (command is SourcesCommand)
+        {
+            var sources = FetchAdapters.All.Values.Select(make => make().Source)
+                .Select(s => new { id = s.Id, name = s.Name, homepage = s.Homepage, licence = s.LicenceId, terms = s.TermsNotes });
+            output.WriteLine(JsonSerializer.Serialize(sources, Json));
+            return 0;
+        }
         // Opening creates what is missing, so a wrong --root must be caught first.
         if (!Directory.Exists(command.Options.Root)) throw new DirectoryNotFoundException($"{command.Options.Root} does not exist");
-        if (command is not IndexCommand && !File.Exists(command.Options.ResolvedCatalogPath))
+        if (command is not (IndexCommand or FetchCommand) && !File.Exists(command.Options.ResolvedCatalogPath))
             throw new FileNotFoundException($"no catalog at {command.Options.ResolvedCatalogPath}: run \"assetforge library index\" first");
 
         using var db = LibraryDb.Open(command.Options);
@@ -77,6 +93,7 @@ internal static class LibraryCommands
         object result = command switch
         {
             IndexCommand index => Index(db, index, log),
+            FetchCommand fetch => Fetch(db, fetch, log),
             SearchCommand search => Search(db, search),
             ShowCommand show => Show(db, show.File),
             UseCommand use => Use(db, use),
@@ -85,13 +102,27 @@ internal static class LibraryCommands
             _ => throw new ArgumentException("unknown library command"),
         };
         output.WriteLine(JsonSerializer.Serialize(result, result.GetType(), Json));
-        return result is Audit { Ok: false } ? 1 : 0;
+        return result is Audit { Ok: false } or FetchReport { Stopped: not null }
+            || (result is FetchReport report && report.Packs.Any(p => p.Status == FetchStatus.Failed)) ? 1 : 0;
     }
 
     private static IndexCounts Index(LibraryDb db, IndexCommand index, TextWriter log)
     {
         using var worker = new MeshWorker(StartWorker, onFailure: failure => log.WriteLine($"assetforge: {failure}"));
         return new LibraryIndexer(db, worker.Count).Index(index.Pack, pack => log.WriteLine($"indexing {pack}"));
+    }
+
+    private static FetchReport Fetch(LibraryDb db, FetchCommand fetch, TextWriter log)
+    {
+        if (!FetchAdapters.All.TryGetValue(fetch.Source, out var make))
+            throw new ArgumentException($"unknown source \"{fetch.Source}\": \"assetforge library sources\" lists them");
+        var adapter = make();
+        var guard = FreeSpaceGuard.For(db.Options.Root, fetch.MaxBytes);
+        using var worker = new MeshWorker(StartWorker, onFailure: failure => log.WriteLine($"assetforge: {failure}"));
+        using var downloader = new Downloader(new SocketsHttpHandler(), new HostThrottle(adapter.RequestInterval), guard);
+        var indexer = new LibraryIndexer(db, worker.Count);
+        return new FetchRunner(db, downloader, guard, folder => indexer.Index(folder))
+            .Run(adapter, fetch.Pack, fetch.DryRun, pack => log.WriteLine($"fetching {pack}")).GetAwaiter().GetResult();
     }
 
     // This program again, as its own worker. Under "dotnet assetforge.dll" the process is dotnet, so the dll goes first.
@@ -229,7 +260,7 @@ internal static class LibraryCommands
             {
                 if (_left[i].StartsWith("--", StringComparison.Ordinal))
                 {
-                    if (_left[i] != "--include-quarantined") i++;
+                    if (_left[i] is not ("--include-quarantined" or "--dry-run")) i++;
                     continue;
                 }
                 var value = _left[i];

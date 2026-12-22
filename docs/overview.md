@@ -131,12 +131,19 @@ The asset library (AF-T38): find a free game asset by what it is, use only what 
   from, whether the folder is one pack or holds packs, and its licence as checked by hand. A licence there that forbids
   use, or `unknown`, holds whatever the folder's own files say (a repo's MIT file often covers only its code); otherwise
   the pack's own files come first. A folder it does not list is `<source>\<pack>` and needs a licence file of its own.
+- **Fetching** (AF-T47): `library fetch <source>` downloads a source's packs into `<source>\<pack>` and indexes each;
+  `--dry-run` only lists them with their licences, `library sources` lists the sources (none yet: AF-T49 to AF-T61 add
+  them). It obeys robots.txt, waits 2 s between requests to a host, resumes broken downloads, refuses packs the licence
+  gate does not accept and zips with unsafe entries, keeps 50 GB of the drive free, and stops at `--max-gb`. Unfinished
+  work is in `<source>\.fetch`. It only adds folders: a newer version of a pack is reported, not fetched over the old one.
 - **Licence gate**: a pack's licence is what its own licence, readme, credits or SOURCE files say, else its source's. Accepted: CC0,
   public domain, CC-BY, OFL, MIT, Sonniss GDC, Unity Asset Store EULA. Everything else, and a CC-BY, OFL or MIT pack whose
   author is not named, is quarantined: left out of searches and refused by `use`.
 
 ```
 assetforge library index   [--pack <source>/<pack>]
+assetforge library sources
+assetforge library fetch   <source> --pack <pack> --max-gb 20 [--dry-run]
 assetforge library search  "sword swing" --kind sfx --max-seconds 2 --licence cc0 --limit 20 [--include-quarantined]
 assetforge library show    1234
 assetforge library use     my-game Kenney/impact-sounds/Audio/hit.ogg sword-hit
