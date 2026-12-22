@@ -48,6 +48,10 @@ command prints one line of JSON on success and `assetforge: <message>` on stderr
     - Unity probe (`PrefabProbe`, `UnityPackageProbe`, AF-T43): lists a `.unitypackage` without extracting it and marks
       prefabs holding a particle system or a VFX Graph effect as `vfx-prefab` (a binary prefab is unknown). `Extract`
       writes only into a new folder, skips paths that would leave it and stops at a byte limit.
+    - Indexer (`LibraryIndexer`, `Tagger`, AF-T44): walks `<root>\<source>\<pack>\` (loose files of a source are its pack
+      `_root`), reads only files whose size or write time changed, tags them, links byte-for-byte duplicates and
+      quarantines every file without an accepted licence, with the reason. It writes only the catalog, never the store. A
+      file gone from disk leaves the catalog unless a game uses it.
 - `MindAttic.AssetForge.Cli` (`assetforge`): the command line over the library.
 
 ## Commands

@@ -21,6 +21,9 @@ public sealed class LibraryDb : IDisposable
         "f.quarantine_reason";
     private const int FileColumnCount = 19;
 
+    private const string PackColumns =
+        "id, source_id, name, folder, url, version, licence_id, attribution_line, fetched_at, bytes";
+
     private const string LicenceColumns =
         "l.id, l.name, l.url, l.attribution_required, l.commercial_ok, l.redistribution_ok, l.verdict";
 
@@ -160,24 +163,15 @@ public sealed class LibraryDb : IDisposable
 
     /// <summary>The pack with this id, or null.</summary>
     public PackRecord? GetPack(string id) =>
-        QuerySingle("""
-            SELECT id, source_id, name, folder, url, version, licence_id, attribution_line, fetched_at, bytes
-            FROM packs WHERE id = $id
-            """,
-            r => new PackRecord
-            {
-                Id = r.GetString(0),
-                SourceId = r.GetString(1),
-                Name = r.GetString(2),
-                Folder = r.GetString(3),
-                Url = NullableString(r, 4),
-                Version = NullableString(r, 5),
-                LicenceId = NullableString(r, 6),
-                AttributionLine = NullableString(r, 7),
-                FetchedAt = NullableDate(r, 8),
-                Bytes = r.GetInt64(9),
-            },
-            ("$id", id));
+        QuerySingle($"SELECT {PackColumns} FROM packs WHERE id = $id", ReadPack, ("$id", id));
+
+    /// <summary>The pack in this folder (relative to the store root, any case), or null.</summary>
+    public PackRecord? GetPackByFolder(string folder) =>
+        QuerySingle($"SELECT {PackColumns} FROM packs WHERE replace(folder, '/', '\\') = $folder COLLATE NOCASE ORDER BY id",
+            ReadPack, ("$folder", folder.Replace('/', '\\')));
+
+    /// <summary>Every pack, by id.</summary>
+    public IReadOnlyList<PackRecord> GetPacks() => Query($"SELECT {PackColumns} FROM packs ORDER BY id", ReadPack);
 
     // ---- files ----
 
@@ -218,6 +212,41 @@ public sealed class LibraryDb : IDisposable
         QuerySingle($"SELECT {FileColumns} FROM files f WHERE f.pack_id = $pack AND f.rel_path = $path",
             r => ReadFile(r, 0), ("$pack", packId), ("$path", NormalizeRelPath(relPath)));
 
+    /// <summary>Every file in a pack, by path.</summary>
+    public IReadOnlyList<FileRecord> GetFiles(string packId) =>
+        Query($"SELECT {FileColumns} FROM files f WHERE f.pack_id = $pack ORDER BY f.rel_path", r => ReadFile(r, 0), ("$pack", packId));
+
+    /// <summary>Drops a file from the catalog, never from disk. A file a game uses is kept, and false returned.</summary>
+    public bool DeleteFile(long id)
+    {
+        using var command = Command(
+            "DELETE FROM files WHERE id = $id AND NOT EXISTS (SELECT 1 FROM usages WHERE file_id = $id)", ("$id", id));
+        return command.ExecuteNonQuery() > 0;
+    }
+
+    /// <summary>Points every file at the first one catalogued with the same content, and clears that link where there
+    /// is none (any more).</summary>
+    public void LinkDuplicates() =>
+        Execute("""
+            UPDATE files SET duplicate_of = first.id
+            FROM (SELECT f.id AS file_id, (SELECT MIN(o.id) FROM files o WHERE o.sha256 = f.sha256 AND o.id < f.id) AS id
+                  FROM files f) AS first
+            WHERE first.file_id = files.id AND files.duplicate_of IS NOT first.id
+            """);
+
+    /// <summary>How many of a pack's files are quarantined, and how many duplicate another.</summary>
+    public (int Quarantined, int Duplicates) CountHeldBack(string packId)
+    {
+        using var command = Command(
+            "SELECT COALESCE(SUM(quarantined), 0), COUNT(duplicate_of) FROM files WHERE pack_id = $pack", ("$pack", packId));
+        using var reader = command.ExecuteReader();
+        reader.Read();
+        return (reader.GetInt32(0), reader.GetInt32(1));
+    }
+
+    /// <summary>Groups the writes that follow until it is committed.</summary>
+    internal SqliteTransaction BeginTransaction() => _connection.BeginTransaction();
+
     // ---- usages ----
 
     /// <summary>Records that a game uses a file for a cue, replacing whatever file that cue used before.</summary>
@@ -253,7 +282,7 @@ public sealed class LibraryDb : IDisposable
     public IReadOnlyList<LibraryHit> Search(string? words, LibrarySearch? filter = null)
     {
         filter ??= new LibrarySearch();
-        var terms = PathWords(words ?? "", includeJoined: false).ToList();
+        var terms = SplitRuns(words ?? "").Select(MatchTerm).ToList();
         var parameters = new List<(string, object?)> { ("$limit", filter.Limit) };
         var where = new List<string>();
         string from, rank, order;
@@ -263,7 +292,7 @@ public sealed class LibraryDb : IDisposable
             rank = "bm25(files_fts)";
             order = "rank, f.rel_path";
             where.Add("files_fts MATCH $match");
-            parameters.Add(("$match", string.Join(' ', terms.Select(t => $"\"{t}\"*"))));
+            parameters.Add(("$match", string.Join(" AND ", terms)));
         }
         else
         {
@@ -315,6 +344,14 @@ public sealed class LibraryDb : IDisposable
                 Licence = r.IsDBNull(c + 5) ? null : ReadLicence(r, c + 5),
             };
         }, parameters.ToArray());
+    }
+
+    // "SwordSwing" matches both words or the joined one ("4k" is a tag, but splits into "4" and "k"); a plural also
+    // finds the singular, whose prefix it is searched by.
+    private static string MatchTerm(string run)
+    {
+        var parts = SplitCase(run).Select(part => $"\"{Tagger.Singular(part)}\"*").ToList();
+        return parts.Count == 1 ? parts[0] : $"(({string.Join(" AND ", parts)}) OR \"{run.ToLowerInvariant()}\"*)";
     }
 
     /// <summary>
@@ -534,6 +571,20 @@ public sealed class LibraryDb : IDisposable
         Tags = r.GetString(c + 16).Split(' ', StringSplitOptions.RemoveEmptyEntries),
         Quarantined = r.GetBoolean(c + 17),
         QuarantineReason = NullableString(r, c + 18),
+    };
+
+    private static PackRecord ReadPack(SqliteDataReader r) => new()
+    {
+        Id = r.GetString(0),
+        SourceId = r.GetString(1),
+        Name = r.GetString(2),
+        Folder = r.GetString(3),
+        Url = NullableString(r, 4),
+        Version = NullableString(r, 5),
+        LicenceId = NullableString(r, 6),
+        AttributionLine = NullableString(r, 7),
+        FetchedAt = NullableDate(r, 8),
+        Bytes = r.GetInt64(9),
     };
 
     private static LicenceRecord ReadLicence(SqliteDataReader r, int c) => new()
