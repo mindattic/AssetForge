@@ -74,7 +74,7 @@ _Nothing recorded yet._
 | AF-T51 | 2026-12-16 | feature | open | Asset library Kenney adapter: fetch all Kenney packs (CC0) incl. the Particle Pack, each into R:\Assets\Kenney\<pack>, licence cc0 from each pack's License.txt, indexed | — |
 | AF-T52 | 2026-12-16 | feature | open | Asset library Quaternius adapter: fetch Quaternius's CC0 model packs (characters, animated, nature, props) into R:\Assets\Quaternius\<pack>, licence cc0, meshes indexed with tri counts | — |
 | AF-T53 | 2026-12-16 | feature | open | Asset library Poly Haven adapter: fetch CC0 textures, HDRIs and models via the official api.polyhaven.com (one resolution, default 2k) into R:\Assets\PolyHaven\<type>\<asset>, with tags from the API's categories/tags | — |
-| AF-T54 | 2026-12-16 | feature | open | Asset library ambientCG adapter: fetch CC0 PBR materials, HDRIs and decals via the official ambientcg.com API v2 (default 2K-JPG zip) into R:\Assets\ambientCG\<asset>, tags from the API | — |
+| AF-T54 | 2026-12-16 | feature | closed | Asset library ambientCG adapter: fetch CC0 PBR materials, HDRIs and decals via the official ambientcg.com API v2 (default 2K-JPG zip) into R:\Assets\ambientCG\<asset>, tags from the API | 4094a5a |
 | AF-T55 | 2026-12-16 | feature | open | Asset library OpenGameArt adapter: fetch curated OpenGameArt CC0 and CC-BY collections into R:\Assets\OpenGameArt\<collection>\<entry>, per-entry licence and author attribution recorded (SA/GPL/NC entries skipped) | — |
 | AF-T56 | 2026-12-16 | feature | open | Asset library GitHub VFX adapter: fetch Brackeys' VFX bundle and other CC0/MIT-for-assets Unity particle-prefab repos from GitHub (official API zipball), licence from GitHub's licence API + LICENSE file, particle prefabs indexed as vfx-prefab | — |
 | AF-T57 | 2026-12-16 | feature | open | Asset library Freesound adapter: fetch CC0 sounds via the official Freesound API v2 using the owner's API key; with no key configured the task stops and asks the owner for one | — |
@@ -93,3 +93,4 @@ _Nothing recorded yet._
 | AF-T70 | 2026-12-22 | fix | closed | A stopped library index lost up to 500 files of work: it now also saves every 10 seconds, so a rerun carries on | 60e6087 |
 | AF-T71 | 2026-12-22 | fix | closed | The library index hashes files with 4 MB sequential reads, not 4 KB ones, so a busy hard disk no longer slows it to 1-2 MB/s | 0bb0099 |
 | AF-T72 | 2026-12-22 | fix | closed | Sounds from a sound-effect or music collection take their kind from the collection, not from the 60 second rule | 19ee563 |
+| AF-T73 | 2026-12-22 | fix | closed | A library index run reads files before it opens its transaction, so other library commands work while it runs | 6ba4672 |
