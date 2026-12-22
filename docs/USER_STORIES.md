@@ -90,4 +90,5 @@ _Nothing recorded yet._
 | AF-T67 | 2026-12-22 | fix | closed | The library indexer hashes and catalogues .git internals and __MACOSX zip leftovers (CAB-3025: a 1.8 GB git pack file); folders and files whose name starts with a dot, and __MACOSX, are left out | 8998b87 |
 | AF-T68 | 2026-12-22 | fix | closed | MeshProbe imports in-process, so a model that crashes native Assimp (23 known in R:\Assets\Free, MV-T93) kills 'assetforge library index' and loses its open batch, and the next run hits the same file: count triangles in a child process with a timeout and leave a crasher's count empty | 12ebc4d |
 | AF-T69 | 2026-12-22 | fix | closed | Assimp writes a debug dna.txt into the current folder for every .blend it imports, so 'assetforge library index' litters the folder it is run from: the mesh worker runs in the temp folder | d447e9e |
-| AF-T70 | 2026-12-22 | fix | open | A stopped library index lost up to 500 files of work: it now also saves every 10 seconds, so a rerun carries on | — |
+| AF-T70 | 2026-12-22 | fix | closed | A stopped library index lost up to 500 files of work: it now also saves every 10 seconds, so a rerun carries on | 60e6087 |
+| AF-T71 | 2026-12-22 | fix | closed | The library index hashes files with 4 MB sequential reads, not 4 KB ones, so a busy hard disk no longer slows it to 1-2 MB/s | 0bb0099 |
