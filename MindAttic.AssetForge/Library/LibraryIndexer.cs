@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Security.Cryptography;
 using MindAttic.AssetForge.Library.Probes;
 
@@ -45,6 +46,9 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
     public const string NoKnownLicence = "no known licence";
 
     private const int FilesPerTransaction = 500;
+
+    /// <summary>Large files are slow to read, so work is also saved this often: a stopped run loses little.</summary>
+    private static readonly TimeSpan TimePerTransaction = TimeSpan.FromSeconds(10);
 
     private static readonly EnumerationOptions AllFiles = new()
     {
@@ -213,11 +217,13 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
         var rejected = RejectedSubfolders(folder, files);
         var known = db.GetFiles(pack.Id).ToDictionary(f => f.RelPath, StringComparer.Ordinal);
 
-        foreach (var batch in files.Chunk(FilesPerTransaction))
+        for (var next = 0; next < files.Count;)
         {
             using var transaction = db.BeginTransaction();
-            foreach (var relPath in batch)
+            var clock = Stopwatch.StartNew();
+            for (var n = 0; n < FilesPerTransaction && next < files.Count && clock.Elapsed < TimePerTransaction; n++)
             {
+                var relPath = files[next++];
                 var reason = packReason ?? rejected.Find(r => relPath.StartsWith(r.Prefix, StringComparison.Ordinal)).Reason;
                 known.Remove(relPath, out var before);
                 // A package's entries are rows under its own path; they live and die with it.
