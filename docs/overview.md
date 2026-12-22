@@ -41,6 +41,10 @@ command prints one line of JSON on success and `assetforge: <message>` on stderr
     - Licence gate (`LicencePolicy`, `LicenceDetector`, AF-T41): CC0, public domain, CC-BY, OFL, MIT, Sonniss GDC and the
       Unity Asset Store EULA are usable (the last two never redistributable); NC, ND, SA, GPL, personal-use and
       all-rights-reserved are rejected; no licence text, or texts that disagree, is unknown and never used.
+    - Probes (`Library/Probes/`, AF-T42): kind from extension, path words and length; length, channels and sample rate from
+      WAV, AIFF, FLAC, Ogg and MP3 headers (no ffmpeg); image size without decoding; mesh triangle count (Assimp, up to
+      256 MB). What cannot be read stays empty. Images and meshes here are downloads, not owner-made art: only headers are
+      read, but Assimp and ImageSharp do parse them, so fetch only from the sources the licence gate accepts.
 - `MindAttic.AssetForge.Cli` (`assetforge`): the command line over the library.
 
 ## Commands
