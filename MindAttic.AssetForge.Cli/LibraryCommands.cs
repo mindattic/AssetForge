@@ -13,7 +13,7 @@ internal abstract record LibraryCommand(LibraryOptions Options);
 
 internal sealed record IndexCommand(LibraryOptions Options, string? Pack) : LibraryCommand(Options);
 internal sealed record SourcesCommand(LibraryOptions Options) : LibraryCommand(Options);
-internal sealed record FetchCommand(LibraryOptions Options, string Source, string? Pack, bool DryRun, long? MaxBytes) : LibraryCommand(Options);
+internal sealed record FetchCommand(LibraryOptions Options, string Source, string? From, string? Pack, bool DryRun, long? MaxBytes) : LibraryCommand(Options);
 internal sealed record SearchCommand(LibraryOptions Options, string Words, LibrarySearch Filter) : LibraryCommand(Options);
 internal sealed record ShowCommand(LibraryOptions Options, string File) : LibraryCommand(Options);
 internal sealed record UseCommand(LibraryOptions Options, string Game, string File, string Cue) : LibraryCommand(Options);
@@ -27,7 +27,7 @@ internal static class LibraryCommands
     public const string Usage = """
           assetforge library index   [--pack <source>/<pack>]
           assetforge library sources
-          assetforge library fetch   <source> [--pack <pack>] [--max-gb 20] [--dry-run]
+          assetforge library fetch   <source> [--from <zip|folder>] [--pack <pack>] [--max-gb 20] [--dry-run]
           assetforge library search  "<words>" [--kind sfx] [--max-seconds 2] [--licence cc0] [--limit 20] [--include-quarantined]
           assetforge library show    <file id|path>
           assetforge library use     <game> <file id|path> <cue>
@@ -53,7 +53,7 @@ internal static class LibraryCommands
         {
             "index" => new IndexCommand(options, line.Take("--pack")),
             "sources" => new SourcesCommand(options),
-            "fetch" => new FetchCommand(options, line.Next("source"), line.Take("--pack"), line.Flag("--dry-run"),
+            "fetch" => new FetchCommand(options, line.Next("source"), line.Take("--from"), line.Take("--pack"), line.Flag("--dry-run"),
                 line.Take("--max-gb") is { } gb ? (long)(ParseNumber("--max-gb", gb) * 1e9) : null),
             "search" => new SearchCommand(options, line.Next("words"), new LibrarySearch
             {
@@ -78,7 +78,7 @@ internal static class LibraryCommands
     {
         if (command is SourcesCommand)
         {
-            var sources = FetchAdapters.All.Values.Select(make => make().Source)
+            var sources = FetchAdapters.All.Values.Select(make => make(null).Source)
                 .Select(s => new { id = s.Id, name = s.Name, homepage = s.Homepage, licence = s.LicenceId, terms = s.TermsNotes });
             output.WriteLine(JsonSerializer.Serialize(sources, Json));
             return 0;
@@ -116,7 +116,7 @@ internal static class LibraryCommands
     {
         if (!FetchAdapters.All.TryGetValue(fetch.Source, out var make))
             throw new ArgumentException($"unknown source \"{fetch.Source}\": \"assetforge library sources\" lists them");
-        var adapter = make();
+        var adapter = make(fetch.From);
         var guard = FreeSpaceGuard.For(db.Options.Root, fetch.MaxBytes);
         using var worker = new MeshWorker(StartWorker, onFailure: failure => log.WriteLine($"assetforge: {failure}"));
         using var downloader = new Downloader(new SocketsHttpHandler(), new HostThrottle(adapter.RequestInterval), guard);

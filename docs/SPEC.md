@@ -118,8 +118,9 @@ The owner's request of 2026-12-16; its epic, and whether it moves to its own rep
   accepted licence is quarantined and `library use` refuses it.
 - AF-T68 A model that crashes the native importer costs only its own triangle count: built.
 - AF-T48 Registry of the sources already in `R:\Assets` (`known-sources.json`): built.
-- AF-T47 Fetch infrastructure (`library fetch`, `library sources`): built, with no source registered yet.
-- Open: AF-T49 to AF-T61 the sources.
+- AF-T47 Fetch infrastructure (`library fetch`, `library sources`): built.
+- AF-T49 Sonniss GDC bundles imported from local zips: built.
+- Open: AF-T50 to AF-T61 the sources.
 
 ## 5. Non-functional requirements
 .NET 10; offline; no network calls; deterministic output for the same input and options; NUnit tests

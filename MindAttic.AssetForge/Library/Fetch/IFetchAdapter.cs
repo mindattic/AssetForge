@@ -1,3 +1,5 @@
+using MindAttic.AssetForge.Library.Fetch.Adapters;
+
 namespace MindAttic.AssetForge.Library.Fetch;
 
 /// <summary>One file of a pack: a download, or an archive already on disk.</summary>
@@ -47,8 +49,8 @@ public interface IFetchAdapter
 }
 
 /// <summary>A source whose zips are already on disk: each becomes a pack, and the zip is left where it is.</summary>
-/// <param name="from">A zip, or a folder of them.</param>
-public abstract class LocalArchiveAdapter(string from) : IFetchAdapter
+/// <param name="from">A zip, or a folder of them; listing without it is refused.</param>
+public abstract class LocalArchiveAdapter(string? from) : IFetchAdapter
 {
     /// <inheritdoc/>
     public abstract SourceRecord Source { get; }
@@ -67,6 +69,7 @@ public abstract class LocalArchiveAdapter(string from) : IFetchAdapter
 
     private IEnumerable<(string Path, FetchPack Pack)> Archives()
     {
+        if (from is null) throw new ArgumentException($"{Source.Id} is imported from disk: say where with --from <zip or folder>");
         IEnumerable<string> paths = File.Exists(from) ? new[] { Path.GetFullPath(from) }
             : Directory.Exists(from) ? Directory.EnumerateFiles(Path.GetFullPath(from), "*.zip").Order(StringComparer.OrdinalIgnoreCase)
             : throw new FileNotFoundException($"{from} does not exist");
@@ -77,11 +80,15 @@ public abstract class LocalArchiveAdapter(string from) : IFetchAdapter
 }
 
 /// <summary>The sources <c>assetforge library fetch</c> knows, by id.</summary>
+/// <remarks>Each is made from what <c>--from</c> named, or null.</remarks>
 public static class FetchAdapters
 {
-    /// <summary>Every registered source. Each adapter adds its line here (AF-T49 onward).</summary>
-    public static IReadOnlyDictionary<string, Func<IFetchAdapter>> All { get; } =
-        new Dictionary<string, Func<IFetchAdapter>>(StringComparer.OrdinalIgnoreCase);
+    /// <summary>Every registered source. Each adapter adds its line here (AF-T50 onward).</summary>
+    public static IReadOnlyDictionary<string, Func<string?, IFetchAdapter>> All { get; } =
+        new Dictionary<string, Func<string?, IFetchAdapter>>(StringComparer.OrdinalIgnoreCase)
+        {
+            [SonnissAdapter.Id] = from => new SonnissAdapter(from),
+        };
 }
 
 /// <summary>One pack could not be fetched; the others still can.</summary>
