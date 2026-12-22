@@ -20,6 +20,8 @@ public static class KindClassifier
     private static readonly HashSet<string> MusicWords = Set("music ost soundtrack soundtracks song songs bgm");
     private static readonly HashSet<string> SfxWords =
         Set("sfx sound sounds effect effects fx foley ambience ambiences ambient ambiance atmosphere voice voices ui");
+    // Publishers of sound effects only: their clock ticks and winds run for minutes, and a "bird song" is no music.
+    private static readonly HashSet<string> SfxSources = Set("sonniss");
     private static readonly HashSet<string> VfxWords =
         Set("vfx fx particle particles flipbook flipbooks effect effects");
     private static readonly HashSet<string> IconWords = Set("icon icons");
@@ -28,7 +30,7 @@ public static class KindClassifier
     private static readonly HashSet<string> TextureWords =
         Set("texture textures albedo basecolor diffuse normal normals roughness metallic metalness displacement hdri skybox");
 
-    /// <summary>The kind of the file at this path, which may be relative; <paramref name="durationSeconds"/> settles
+    /// <summary>The kind of the file at this path (its source's name first, when known), which may be relative; <paramref name="durationSeconds"/> settles
     /// audio whose path does not say.</summary>
     public static AssetKind Classify(string relPath, double? durationSeconds = null)
     {
@@ -45,6 +47,7 @@ public static class KindClassifier
         var words = LibraryDb.PathWords(Path.ChangeExtension(relPath, null)).ToHashSet(StringComparer.Ordinal);
         if (isAudio)
         {
+            if (words.Overlaps(SfxSources)) return AssetKind.Sfx;
             if (words.Overlaps(MusicWords)) return AssetKind.Music;
             if (words.Overlaps(SfxWords)) return AssetKind.Sfx;
             return durationSeconds >= MusicSeconds ? AssetKind.Music : AssetKind.Sfx;

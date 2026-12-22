@@ -24,6 +24,7 @@ public class ProbeTests
     [TestCase("Music/town.ogg", 20.0, AssetKind.Music)]
     [TestCase("Ambience/forest.wav", 300.0, AssetKind.Sfx)]
     [TestCase("misc/track.mp3", 180.0, AssetKind.Music)]
+    [TestCase("Sonniss/2026-1of5/Birds/song.wav", 180.0, AssetKind.Sfx)]
     [TestCase("misc/hit.mp3", 0.4, AssetKind.Sfx)]
     [TestCase("Icons/potion.png", null, AssetKind.Icon)]
     [TestCase("Particles/smoke_01.png", null, AssetKind.VfxTexture)]

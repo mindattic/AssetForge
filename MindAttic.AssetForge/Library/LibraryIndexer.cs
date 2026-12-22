@@ -240,9 +240,15 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
                 {
                     foreach (var entry in entriesBefore) known.Remove(entry.RelPath);
                     var changed = 0;
-                    foreach (var row in entriesBefore.Prepend(before).Where(row => row.QuarantineReason != reason))
+                    foreach (var row in entriesBefore.Prepend(before))
                     {
-                        db.UpsertFile(row with { Quarantined = reason is not null, QuarantineReason = reason });
+                        // Telling sounds from music needs no reading, so a better rule corrects what is already here.
+                        var kind = ReferenceEquals(row, before) && KindClassifier.IsAudio(row.Format)
+                            ? KindClassifier.Classify($"{pack.Id}/{row.RelPath}", row.DurationSeconds)
+                            : row.Kind;
+                        if (row.QuarantineReason == reason && row.Kind == kind) continue;
+                        var now = row with { Kind = kind, Quarantined = reason is not null, QuarantineReason = reason };
+                        db.UpsertFile(now with { Tags = kind == row.Kind ? row.Tags : Tagger.Tags(now) });
                         changed++;
                     }
                     counts = counts with { Updated = counts.Updated + changed, Unchanged = counts.Unchanged + 1 + entriesBefore.Count - changed };
