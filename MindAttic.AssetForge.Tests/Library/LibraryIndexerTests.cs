@@ -63,6 +63,18 @@ public class LibraryIndexerTests
     }
 
     [Test]
+    public void Index_AModelThatTimedOutIsTriedAgain()
+    {
+        Write("Kenney/impact-sounds/box.obj", "box");
+        using var db = OpenDb();
+        new LibraryIndexer(db, _ => throw new TimeoutException()).Index("Kenney/impact-sounds");
+        Assert.That(db.GetFile("Kenney/impact-sounds", "box.obj")!.TriCount, Is.Null);
+        var counts = new LibraryIndexer(db, _ => 12).Index("Kenney/impact-sounds");
+        Assert.That((counts.Updated, db.GetFile("Kenney/impact-sounds", "box.obj")!.TriCount), Is.EqualTo((1, 12)));
+        Assert.That(new LibraryIndexer(db, _ => 99).Index("Kenney/impact-sounds").Updated, Is.Zero);
+    }
+
+    [Test]
     public void Index_ALicenceFileAddedLaterReleasesThePack()
     {
         using var db = OpenDb();

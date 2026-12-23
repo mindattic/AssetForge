@@ -294,13 +294,29 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
             string hash;
             using (var stream = new FileStream(info.FullName, FileMode.Open, FileAccess.Read, FileShare.Read,
                 (int)Math.Clamp(info.Length, 1, HashBuffer), FileOptions.SequentialScan)) hash = Convert.ToHexStringLower(SHA256.HashData(stream));
+            var timedOut = false;
             var record = FileProbe.Fill(new FileRecord
             {
                 PackId = pack.Id, RelPath = relPath, Bytes = info.Length, Mtime = modified, Sha256 = hash,
-            }, info.FullName, countTriangles);
+            }, info.FullName, CountTriangles);
+            // Without a time the file never looks unchanged, so the next run tries it again (AF-T75).
+            if (timedOut) record = record with { Mtime = null };
             return record.Format == "prefab" && PrefabProbe.Probe(info.FullName) is { } prefab
                 ? record with { Kind = prefab.Kind, HasParticleSystem = prefab.HasParticleSystem }
                 : record;
+
+            int? CountTriangles(string path)
+            {
+                try
+                {
+                    return (countTriangles ?? MeshProbe.Probe)(path);
+                }
+                catch (TimeoutException)
+                {
+                    timedOut = true;
+                    return null;
+                }
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
