@@ -142,7 +142,8 @@ The asset library (AF-T38): find a free game asset by what it is, use only what 
   (powered by Poly Haven), and `unityassetstore` (AF-T60) unpacks the packages in Unity's Asset Store cache on this PC, one
   pack each. `opengameart` (AF-T55) takes the CC0 and CC-BY entries of OpenGameArt collections, one pack each under the
   licence and credit its own page states, 10 s between requests; `--from` names another collection, entry or list file. The
-  site bars Claude's clients, so a person starts it. A pack the store already holds in a registered folder is not fetched again. Each fetched pack gets a `SOURCE.txt` with its page, licence and tags. It obeys robots.txt (one a host cannot serve
+  site bars Claude's clients, so a person starts it. `githubvfx` (AF-T56) takes the visual effect repositories listed in
+  `github-vfx-repos.json`, each checked by hand and pinned to a commit. A pack the store already holds in a registered folder is not fetched again. Each fetched pack gets a `SOURCE.txt` with its page, licence and tags. It obeys robots.txt (one a host cannot serve
   stops the run, unless the source's published terms allow the downloads, as Poly Haven's do), logs a pack that fails at once, waits 2 s between requests to a host, resumes broken downloads, refuses packs the licence
   gate does not accept and zips with unsafe entries, keeps 50 GB of the drive free, and stops at `--max-gb`. Unfinished
   work is in `<source>\.fetch`. It only adds folders: a newer version of a pack is reported, not fetched over the old one.

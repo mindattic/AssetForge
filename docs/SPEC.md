@@ -128,7 +128,8 @@ The owner's request of 2026-12-16; its epic, and whether it moves to its own rep
 - AF-T53 Poly Haven textures, HDRIs and models (CC0) from its API: built.
 - AF-T60 Unity Asset Store packages imported from Unity's cache: built.
 - AF-T55 OpenGameArt entries (CC0, CC-BY) from collections, started by a person: built, not yet tried on the site.
-- Open: AF-T52, AF-T56 to AF-T59 and AF-T61, the other sources.
+- AF-T56 Visual effect repositories from GitHub, checked by hand and pinned: built.
+- Open: AF-T52, AF-T57 to AF-T59 and AF-T61, the other sources.
 
 ## 5. Non-functional requirements
 .NET 10; offline; no network calls; deterministic output for the same input and options; NUnit tests

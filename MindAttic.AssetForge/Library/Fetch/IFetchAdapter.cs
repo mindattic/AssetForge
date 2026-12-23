@@ -116,6 +116,7 @@ public static class FetchAdapters
         new Dictionary<string, Func<string?, IFetchAdapter>>(StringComparer.OrdinalIgnoreCase)
         {
             [AmbientCgAdapter.Id] = _ => new AmbientCgAdapter(),
+            [GitHubVfxAdapter.Id] = _ => new GitHubVfxAdapter(),
             [KenneyAdapter.Id] = from => new KenneyAdapter(from),
             [OpenGameArtAdapter.Id] = from => new OpenGameArtAdapter(from),
             [PolyHavenAdapter.Id] = _ => new PolyHavenAdapter(),

@@ -1,0 +1,27 @@
+[
+  {
+    "repo": "rngtm/Unity-VFXToolBox", "commit": "ac5e968f8fd6657b549ac2f64103566cf1cc9f95", "licence": "MIT",
+    "evidence": "LICENSE and Assets/VfxToolBox/LICENSE.md, both MIT; the sample effects' meshes, textures and prefabs are the author's.",
+    "tags": ["unity", "particle system", "aura", "charge", "dissolve", "wind"]
+  },
+  {
+    "repo": "dilmerv/UnityVFXEssentials", "commit": "ec26683ca375706c2d2f32d87f5ba2b9ac37fa4c", "licence": "MIT",
+    "evidence": "LICENSE is MIT; the repo holds only the author's VFX graphs, scenes and plain materials.",
+    "tags": ["unity", "vfx graph", "portal", "stars", "fire", "meteor", "comet"]
+  },
+  {
+    "repo": "keijiro/VfxGraphAssets", "commit": "5013c195305288fab61cd71f72a4628dbe9d0ea4", "licence": "Unlicense",
+    "evidence": "LICENSE is the Unlicense, in the package folder too; subgraphs, shaders and meshes are the author's.",
+    "tags": ["unity", "vfx graph", "subgraph", "shard", "rock", "petal"]
+  },
+  {
+    "repo": "keijiro/VfxCrystal", "commit": "eafb4e429b38878e607a6bfc300a36f32e626ee6", "licence": "Unlicense",
+    "evidence": "LICENSE is the Unlicense; the meshes come with the author's own .blend files.",
+    "tags": ["unity", "vfx graph", "crystal", "asteroid", "splash"]
+  },
+  {
+    "repo": "haowg/GODOT-VFX-LIBRARY", "commit": "6e8fc84ef426f82f747cd540823e1d5e1fdc563a", "licence": "MIT",
+    "evidence": "LICENSE is MIT; the scenes, shaders and four small textures are part of the add-on it covers.",
+    "tags": ["godot", "particles", "combat", "fire", "blood", "portal", "lightning", "ice", "smoke", "rain", "snow"]
+  }
+]
