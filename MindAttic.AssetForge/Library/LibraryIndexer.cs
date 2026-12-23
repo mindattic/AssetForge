@@ -70,7 +70,7 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
         packFilter = packFilter?.Replace('\\', '/').Trim('/');
         LicencePolicy.Seed(db);
 
-        var folders = FindPacks(root).Where(p => Matches($"{p.Source}/{p.Pack}", packFilter) || Matches(p.Folder, packFilter))
+        var folders = (OnePack(root, packFilter) ?? FindPacks(root)).Where(p => Matches($"{p.Source}/{p.Pack}", packFilter) || Matches(p.Folder, packFilter))
             // What may be used comes first: a refused repo can hold tens of thousands of files.
             .OrderBy(p => p.Known?.Licence is { } licence && !LicencePolicy.IsUsable(LicencePolicy.Known[licence])).ToList();
         var counts = new IndexCounts();
@@ -92,7 +92,8 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
         if (packFilter is not null && indexed.Count == 0)
             throw new ArgumentException($"no pack \"{packFilter}\" under {root}");
 
-        db.LinkDuplicates();
+        // A dropped file may have been the one others duplicated: then all are looked at.
+        db.LinkDuplicates(packFilter is null || counts.Removed > 0 ? null : indexed);
         foreach (var id in indexed)
         {
             var (quarantined, duplicates) = db.CountHeldBack(id);
@@ -108,6 +109,17 @@ public sealed class LibraryIndexer(LibraryDb db, Func<string, int?>? countTriang
 
     /// <summary>A pack's place in the store.</summary>
     private sealed record PackLocation(string Source, string Pack, string Folder, KnownFolder? Known);
+
+    // A pack the catalog has under exactly this folder needs no walk through the store, which takes minutes on a busy disk (AF-T76).
+    private IReadOnlyList<PackLocation>? OnePack(string root, string? filter)
+    {
+        if (filter?.Split('/') is not [var source, var name] || name == RootPack || IsHousekeeping(name)
+            || _sources.Find(source) is not null || _sources.IsGroup(source)) return null;
+        var folder = Path.Combine(source, name);
+        return db.GetPackByFolder(folder) is { } pack && pack.Id == filter && Directory.Exists(Path.Combine(root, folder))
+            ? [new PackLocation(source, name, folder, null)]
+            : null;
+    }
 
     private IEnumerable<PackLocation> FindPacks(string root) =>
         Folders(root).SelectMany(folder => FindPacks(root, Path.GetFileName(folder)));

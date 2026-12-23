@@ -254,14 +254,19 @@ public sealed class LibraryDb : IDisposable
 
     /// <summary>Points every file at the first one catalogued with the same content, and clears that link where there
     /// is none (any more).</summary>
-    public void LinkDuplicates()
+    /// <param name="packs">Only the files of these packs, and those like them; every file when null.</param>
+    public void LinkDuplicates(IEnumerable<string>? packs = null)
     {
-        // Looking through every file takes a while, so that is a plain read: only the changes lock the catalog.
-        var changes = Query("""
+        const string All = """
             SELECT id, first FROM (SELECT f.id, f.duplicate_of,
                 (SELECT MIN(o.id) FROM files o WHERE o.sha256 = f.sha256 AND o.id < f.id) AS first FROM files f)
             WHERE duplicate_of IS NOT first
-            """, r => (Id: r.GetInt64(0), First: r.IsDBNull(1) ? (long?)null : r.GetInt64(1)));
+            """;
+        const string Like = " AND id IN (SELECT o.id FROM files p JOIN files o ON o.sha256 = p.sha256 WHERE p.pack_id = $pack)";
+        static (long Id, long? First) Read(SqliteDataReader r) => (r.GetInt64(0), r.IsDBNull(1) ? null : r.GetInt64(1));
+        // Looking through every file takes a while, so that is a plain read: only the changes lock the catalog.
+        var changes = packs is null ? Query(All, Read)
+            : packs.SelectMany(pack => Query(All + Like, Read, ("$pack", pack))).Distinct().ToList();
         if (changes.Count == 0) return;
         using var transaction = BeginTransaction();
         // Another program may have dropped the first file since; then the next index links it.
@@ -578,7 +583,8 @@ public sealed class LibraryDb : IDisposable
         }.ToString());
         connection.Open();
         using var command = connection.CreateCommand();
-        command.CommandText = "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;";
+        command.CommandText = "PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL; "
+            + "PRAGMA cache_size = -65536;"; // 64 MB: the catalog is read again and again, often from a slow disk.
         command.ExecuteNonQuery();
         return connection;
     }

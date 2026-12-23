@@ -63,6 +63,21 @@ public class LibraryIndexerTests
     }
 
     [Test]
+    public void Index_OnePackLinksItsDuplicatesInOtherPacks()
+    {
+        using var db = OpenDb();
+        var indexer = new LibraryIndexer(db);
+        indexer.Index();
+        Write("Kenney/more-sounds/License.txt", "CC0 1.0 Universal");
+        Write("Kenney/more-sounds/again.wav", "sword");
+        indexer.Index("Kenney/more-sounds");
+        Write("Kenney/more-sounds/third.wav", "sword");
+        Assert.That(indexer.Index("Kenney/more-sounds").Duplicates, Is.EqualTo(2));
+        var again = db.GetFile("Kenney/more-sounds", "again.wav")!;
+        Assert.That(db.GetFile("Kenney/more-sounds", "third.wav")!.DuplicateOf, Is.EqualTo(again.DuplicateOf));
+    }
+
+    [Test]
     public void Index_AModelThatTimedOutIsTriedAgain()
     {
         Write("Kenney/impact-sounds/box.obj", "box");
