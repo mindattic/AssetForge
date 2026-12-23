@@ -140,7 +140,8 @@ The asset library (AF-T38): find a free game asset by what it is, use only what 
   `ambientcg` (AF-T54) takes materials, decals and HDRIs in 2K from its API, one pack per asset; name one with `--pack`
   or cap the run with `--max-gb`. `polyhaven` (AF-T53) takes textures, HDRIs and models in 2K from Poly Haven's API
   (powered by Poly Haven), and `unityassetstore` (AF-T60) unpacks the packages in Unity's Asset Store cache on this PC, one
-  pack each. A pack the store already holds in a registered folder is not fetched again. Each fetched pack gets a `SOURCE.txt` with its page, licence and tags. It obeys robots.txt, waits 2 s between requests to a host, resumes broken downloads, refuses packs the licence
+  pack each. A pack the store already holds in a registered folder is not fetched again. Each fetched pack gets a `SOURCE.txt` with its page, licence and tags. It obeys robots.txt (one a host cannot serve
+  stops the run, unless the source's published terms allow the downloads, as Poly Haven's do), logs a pack that fails at once, waits 2 s between requests to a host, resumes broken downloads, refuses packs the licence
   gate does not accept and zips with unsafe entries, keeps 50 GB of the drive free, and stops at `--max-gb`. Unfinished
   work is in `<source>\.fetch`. It only adds folders: a newer version of a pack is reported, not fetched over the old one.
 - **Licence gate**: a pack's licence is what its own licence, readme, credits or SOURCE files say, else its source's. Accepted: CC0,

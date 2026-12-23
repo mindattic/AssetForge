@@ -27,12 +27,12 @@ public class FetchTests
     [TearDown]
     public void TearDown() => Directory.Delete(_root, recursive: true);
 
-    private Downloader NewDownloader(FakeHandler handler, FreeSpaceGuard? guard = null) =>
+    private Downloader NewDownloader(FakeHandler handler, FreeSpaceGuard? guard = null, IReadOnlyCollection<string>? permittedHosts = null) =>
         new(handler, new HostThrottle(TimeSpan.Zero, delay: (wait, _) =>
         {
             _waits.Add(wait);
             return Task.CompletedTask;
-        }), guard ?? Roomy());
+        }), guard ?? Roomy(), permittedHosts: permittedHosts);
 
     private static FreeSpaceGuard Roomy(long? budget = null) => new(() => long.MaxValue, budget);
 
@@ -94,6 +94,25 @@ public class FetchTests
         using var downloader = NewDownloader(handler);
         Assert.ThrowsAsync<FetchStoppedException>(() => downloader.GetText(Zip));
         Assert.That(handler.Requests, Is.EqualTo(new[] { "/robots.txt" }));
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task Robots_ThatCannotBeServed_StopsUnlessTheHostIsPermitted(bool permitted)
+    {
+        var handler = new FakeHandler(_ => Text("page"), robots: "error code: 521", robotsStatus: (HttpStatusCode)521);
+        using var downloader = NewDownloader(handler, permittedHosts: permitted ? ["example.test"] : null);
+        if (permitted) Assert.That(await downloader.GetText(new Uri("https://example.test/a")), Is.EqualTo("page"));
+        else Assert.ThrowsAsync<FetchStoppedException>(() => downloader.GetText(new Uri("https://example.test/a")));
+        Assert.That(handler.Requests.Contains("/a"), Is.EqualTo(permitted));
+    }
+
+    [Test]
+    public void Robots_ThatForbids_IsObeyedOnAPermittedHost()
+    {
+        var handler = new FakeHandler(_ => Text("page"), robots: "User-agent: *\nDisallow: /");
+        using var downloader = NewDownloader(handler, permittedHosts: ["example.test"]);
+        Assert.ThrowsAsync<FetchStoppedException>(() => downloader.GetText(new Uri("https://example.test/a")));
     }
 
     [TestCase("/private/x", false)]
@@ -199,7 +218,8 @@ public class FetchTests
             Task.FromResult<IReadOnlyList<FetchFile>>([new FetchFile { Name = "pack.zip", Url = Zip }]);
     }
 
-    private sealed class FakeHandler(Func<HttpRequestMessage, HttpResponseMessage> answer, string? robots = null) : HttpMessageHandler
+    private sealed class FakeHandler(Func<HttpRequestMessage, HttpResponseMessage> answer, string? robots = null,
+        HttpStatusCode robotsStatus = HttpStatusCode.OK) : HttpMessageHandler
     {
         public List<string> Requests { get; } = [];
 
@@ -207,7 +227,7 @@ public class FetchTests
         {
             Requests.Add(request.RequestUri!.AbsolutePath);
             return Task.FromResult(request.RequestUri.AbsolutePath != "/robots.txt" ? answer(request)
-                : robots is null ? new HttpResponseMessage(HttpStatusCode.NotFound) : Text(robots));
+                : robots is null ? new HttpResponseMessage(HttpStatusCode.NotFound) : Text(robots, robotsStatus));
         }
     }
 }

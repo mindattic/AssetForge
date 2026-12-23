@@ -28,16 +28,20 @@ public sealed class Downloader : IDisposable
     private readonly HostThrottle _throttle;
     private readonly FreeSpaceGuard _guard;
     private readonly TimeProvider _time;
+    private readonly IReadOnlyCollection<string> _permittedHosts;
     private readonly Dictionary<string, RobotsTxt> _robots = new(StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>A downloader over <paramref name="handler"/>, which it disposes.</summary>
-    public Downloader(HttpMessageHandler handler, HostThrottle throttle, FreeSpaceGuard guard, TimeProvider? time = null)
+    /// <summary>A downloader over <paramref name="handler"/>, which it disposes. <paramref name="permittedHosts"/> are
+    /// <see cref="IFetchAdapter.PermittedHosts"/>.</summary>
+    public Downloader(HttpMessageHandler handler, HostThrottle throttle, FreeSpaceGuard guard, TimeProvider? time = null,
+        IReadOnlyCollection<string>? permittedHosts = null)
     {
         _http = new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan, MaxResponseContentBufferSize = MaxPageBytes };
         _http.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", UserAgent);
         _throttle = throttle;
         _guard = guard;
         _time = time ?? TimeProvider.System;
+        _permittedHosts = permittedHosts ?? [];
     }
 
     /// <summary>A page or API answer as text.</summary>
@@ -130,14 +134,28 @@ public sealed class Downloader : IDisposable
         if (!_robots.TryGetValue(url.Authority, out var robots))
         {
             var address = new Uri(url, "/robots.txt");
-            var text = await Retry(address, async () =>
+            string text;
+            try
             {
-                using var response = await SendForText(address, cancel);
-                // No robots.txt means no rules; a server in trouble means ask again later.
-                if ((int)response.StatusCode is >= 400 and < 500 and not (408 or 429)) return "";
-                ThrowIfFailed(address, response);
-                return await response.Content.ReadAsStringAsync(cancel);
-            }, cancel);
+                text = await Retry(address, async () =>
+                {
+                    using var response = await SendForText(address, cancel);
+                    // No robots.txt means no rules; a server in trouble means ask again later.
+                    if ((int)response.StatusCode is >= 400 and < 500 and not (408 or 429)) return "";
+                    ThrowIfFailed(address, response);
+                    return await response.Content.ReadAsStringAsync(cancel);
+                }, cancel);
+            }
+            catch (FetchException ex) when (ex is not FetchStoppedException && _permittedHosts.Contains(url.Host, StringComparer.OrdinalIgnoreCase))
+            {
+                // Its owner's terms allow the downloads, see IFetchAdapter.PermittedHosts.
+                text = "";
+            }
+            catch (FetchException ex) when (ex is not FetchStoppedException)
+            {
+                // Its rules are unknown, so every other file there would fail the same way.
+                throw new FetchStoppedException($"{ex.Message}; nothing is downloaded from {url.Host} without its robots.txt");
+            }
             _robots[url.Authority] = robots = RobotsTxt.Parse(text, UserAgent);
         }
         if (!robots.Allows(url.PathAndQuery)) throw new FetchStoppedException($"{url.Host}'s robots.txt does not allow {url.PathAndQuery}");

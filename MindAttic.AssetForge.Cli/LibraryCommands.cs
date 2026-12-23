@@ -119,10 +119,11 @@ internal static class LibraryCommands
         var adapter = make(fetch.From);
         var guard = FreeSpaceGuard.For(db.Options.Root, fetch.MaxBytes);
         using var worker = new MeshWorker(StartWorker, onFailure: failure => log.WriteLine($"assetforge: {failure}"));
-        using var downloader = new Downloader(new SocketsHttpHandler(), new HostThrottle(adapter.RequestInterval), guard);
+        using var downloader = new Downloader(new SocketsHttpHandler(), new HostThrottle(adapter.RequestInterval), guard,
+            permittedHosts: adapter.PermittedHosts);
         var indexer = new LibraryIndexer(db, worker.Count);
         return new FetchRunner(db, downloader, guard, folder => indexer.Index(folder))
-            .Run(adapter, fetch.Pack, fetch.DryRun, pack => log.WriteLine($"fetching {pack}")).GetAwaiter().GetResult();
+            .Run(adapter, fetch.Pack, fetch.DryRun, log.WriteLine).GetAwaiter().GetResult();
     }
 
     // This program again, as its own worker. Under "dotnet assetforge.dll" the process is dotnet, so the dll goes first.

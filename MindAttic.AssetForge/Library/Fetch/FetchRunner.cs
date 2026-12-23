@@ -43,7 +43,8 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
     // The indexer passes over names that start with a dot.
     private const string WorkFolder = ".fetch";
 
-    /// <summary>Fetches every pack, or only <paramref name="only"/>. A dry run lists them and changes nothing.</summary>
+    /// <summary>Fetches every pack, or only <paramref name="only"/>. A dry run lists them and changes nothing.
+    /// <paramref name="progress"/> hears of each pack as it starts, and of each one that fails.</summary>
     public async Task<FetchReport> Run(IFetchAdapter adapter, string? only = null, bool dryRun = false,
         Action<string>? progress = null, CancellationToken cancel = default)
     {
@@ -71,7 +72,7 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
                     var result = Check(source, pack, licence);
                     if (result.Status == FetchStatus.Available && !dryRun)
                     {
-                        progress?.Invoke($"{source.Id}/{pack.Name}");
+                        progress?.Invoke($"fetching {source.Id}/{pack.Name}");
                         result = result with { Status = FetchStatus.Fetched, Bytes = await Fetch(adapter, pack, cancel) };
                     }
                     results.Add(result);
@@ -79,6 +80,7 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
                 catch (Exception ex) when (ex is not FetchStoppedException and (FetchException or IOException or InvalidDataException or UnauthorizedAccessException))
                 {
                     results.Add(new FetchResult(pack.Name, FetchStatus.Failed, licence, Detail: ex.Message));
+                    progress?.Invoke($"{source.Id}/{pack.Name} failed: {ex.Message}");
                 }
             }
         }

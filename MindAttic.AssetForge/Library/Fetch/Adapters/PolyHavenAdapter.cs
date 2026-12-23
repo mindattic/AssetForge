@@ -30,6 +30,10 @@ public sealed class PolyHavenAdapter : IFetchAdapter
             + "with a User-Agent that names the program and a \"Powered by Poly Haven\" credit where the live API is used.",
     };
 
+    /// <summary>Where the API's download links point. The API's terms (2.2) allow programs to obtain the assets through it,
+    /// but this host answers 521 for its robots.txt.</summary>
+    public IReadOnlyCollection<string> PermittedHosts { get; } = ["dl.polyhaven.org"];
+
     /// <inheritdoc/>
     public async Task<IReadOnlyList<FetchPack>> ListPacks(Downloader downloader, CancellationToken cancel)
     {

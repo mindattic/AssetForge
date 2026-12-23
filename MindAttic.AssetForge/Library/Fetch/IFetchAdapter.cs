@@ -46,6 +46,10 @@ public interface IFetchAdapter
     /// <summary>The least time between two requests to one host.</summary>
     TimeSpan RequestInterval => HostThrottle.DefaultInterval;
 
+    /// <summary>The hosts this source's own published terms let programs download from. A robots.txt such a host has is
+    /// obeyed like any other; only one it cannot serve does not stop the run.</summary>
+    IReadOnlyCollection<string> PermittedHosts => [];
+
     /// <summary>The packs on offer.</summary>
     Task<IReadOnlyList<FetchPack>> ListPacks(Downloader downloader, CancellationToken cancel);
 
