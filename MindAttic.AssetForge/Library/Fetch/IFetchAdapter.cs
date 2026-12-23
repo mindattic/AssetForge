@@ -35,6 +35,9 @@ public sealed record FetchPack
     public long? Bytes { get; init; }
     /// <summary>What the source says is in it, for searching.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
+    /// <summary>Its licence and credit are on a page of its own that has not been read: <see cref="IFetchAdapter.ReadPack"/>
+    /// reads it once the pack turns out to be missing from the store.</summary>
+    public bool Unread { get; init; }
 }
 
 /// <summary>A site or collection packs can be fetched from. It only lists: <see cref="FetchRunner"/> does the work.</summary>
@@ -52,6 +55,9 @@ public interface IFetchAdapter
 
     /// <summary>The packs on offer.</summary>
     Task<IReadOnlyList<FetchPack>> ListPacks(Downloader downloader, CancellationToken cancel);
+
+    /// <summary>An <see cref="FetchPack.Unread"/> pack with everything its page says.</summary>
+    Task<FetchPack> ReadPack(FetchPack pack, Downloader downloader, CancellationToken cancel) => Task.FromResult(pack);
 
     /// <summary>The files of one pack.</summary>
     Task<IReadOnlyList<FetchFile>> GetFiles(FetchPack pack, Downloader downloader, CancellationToken cancel);
@@ -111,6 +117,7 @@ public static class FetchAdapters
         {
             [AmbientCgAdapter.Id] = _ => new AmbientCgAdapter(),
             [KenneyAdapter.Id] = from => new KenneyAdapter(from),
+            [OpenGameArtAdapter.Id] = from => new OpenGameArtAdapter(from),
             [PolyHavenAdapter.Id] = _ => new PolyHavenAdapter(),
             [SonnissAdapter.Id] = from => new SonnissAdapter(from),
             [UnityAssetStoreAdapter.Id] = from => new UnityAssetStoreAdapter(from),

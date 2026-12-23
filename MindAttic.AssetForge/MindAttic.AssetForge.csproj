@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Library/Data/known-sources.json" LogicalName="known-sources.json" />
+    <EmbeddedResource Include="Library/Data/opengameart-collections.json" LogicalName="opengameart-collections.json" />
   </ItemGroup>
 
   <ItemGroup>

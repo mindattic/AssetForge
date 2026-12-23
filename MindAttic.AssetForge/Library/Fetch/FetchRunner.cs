@@ -64,11 +64,30 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
                 LicencePolicy.Seed(db);
                 db.UpsertSource(source with { FetchedAt = DateTimeOffset.UtcNow });
             }
-            foreach (var pack in packs)
+            foreach (var listed in packs)
             {
+                var pack = listed;
                 var licence = pack.LicenceId ?? source.LicenceId;
                 try
                 {
+                    if (pack.Unread)
+                    {
+                        CheckName(pack.Name);
+                        var held = Stored(source, pack, new FetchResult(pack.Name, FetchStatus.Available, licence));
+                        // Reading every page would make a dry run as slow as the fetch.
+                        if (held.Status == FetchStatus.Available && dryRun && only is null) held = held with { Detail = "its page tells its licence, read when it is fetched" };
+                        else if (held.Status == FetchStatus.Available)
+                        {
+                            pack = await adapter.ReadPack(pack, downloader, cancel);
+                            licence = pack.LicenceId ?? source.LicenceId;
+                            held = null;
+                        }
+                        if (held is not null)
+                        {
+                            results.Add(held);
+                            continue;
+                        }
+                    }
                     var result = Check(source, pack, licence);
                     if (result.Status == FetchStatus.Available && !dryRun)
                     {
@@ -99,7 +118,12 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
             return result with { Status = FetchStatus.Refused, Detail = "its licence does not allow use" };
         if (terms.AttributionRequired && string.IsNullOrWhiteSpace(pack.AttributionLine ?? source.AttributionLine))
             return result with { Status = FetchStatus.Refused, Detail = "its licence needs a credit line and none is known" };
+        return Stored(source, pack, result);
+    }
 
+    // The result as it was given, unless the store has the pack or something else in its place.
+    private FetchResult Stored(SourceRecord source, FetchPack pack, FetchResult result)
+    {
         var folder = Path.Combine(source.Id, pack.Name);
         var exists = Directory.Exists(Path.Combine(db.Options.Root, folder));
         if (db.GetPackByFolder(folder) is { FetchedAt: not null } fetched && exists)
