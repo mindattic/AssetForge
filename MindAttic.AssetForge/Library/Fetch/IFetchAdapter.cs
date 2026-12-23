@@ -2,14 +2,15 @@ using MindAttic.AssetForge.Library.Fetch.Adapters;
 
 namespace MindAttic.AssetForge.Library.Fetch;
 
-/// <summary>One file of a pack: a download, or an archive already on disk.</summary>
+/// <summary>One file of a pack: a download, or an archive or folder already on disk.</summary>
 public sealed record FetchFile
 {
     /// <summary>Where to download it; null for a local file.</summary>
     public Uri? Url { get; init; }
     /// <summary>Where it already is; it is read and left there.</summary>
     public string? LocalPath { get; init; }
-    /// <summary>Its file name. A <c>.zip</c> is unpacked into the pack's folder, anything else is put there as it is.</summary>
+    /// <summary>Its file name. A <c>.zip</c> is unpacked into the pack's folder, what a local folder holds is copied there,
+    /// anything else is put there as it is.</summary>
     public required string Name { get; init; }
 }
 
@@ -50,34 +51,44 @@ public interface IFetchAdapter
     Task<IReadOnlyList<FetchFile>> GetFiles(FetchPack pack, Downloader downloader, CancellationToken cancel);
 }
 
-/// <summary>A source whose zips are already on disk: each becomes a pack, and the zip is left where it is.</summary>
-/// <param name="from">A zip, or a folder of them; listing without it is refused.</param>
+/// <summary>A source whose zips or unpacked folders are already on disk: each becomes a pack and is left where it is.</summary>
+/// <param name="from">A zip, a pack's folder, or a folder of either; listing without it is refused.</param>
 public abstract class LocalArchiveAdapter(string? from) : IFetchAdapter
 {
     /// <inheritdoc/>
     public abstract SourceRecord Source { get; }
 
-    /// <summary>The pack this archive holds, or null when it is not one of this source's.</summary>
-    protected abstract FetchPack? PackOf(string archivePath);
+    /// <summary>The pack this zip or folder holds, or null when it is not one of this source's.</summary>
+    protected abstract FetchPack? PackOf(string path);
+
+    /// <summary>How many folders below <c>--from</c> a pack's folder can be.</summary>
+    protected virtual int Depth => 1;
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<FetchPack>> ListPacks(Downloader downloader, CancellationToken cancel) =>
-        Task.FromResult<IReadOnlyList<FetchPack>>([.. Archives().Select(a => a.Pack)]);
+        Task.FromResult<IReadOnlyList<FetchPack>>([.. Found().Select(a => a.Pack)]);
 
     /// <inheritdoc/>
     public Task<IReadOnlyList<FetchFile>> GetFiles(FetchPack pack, Downloader downloader, CancellationToken cancel) =>
-        Task.FromResult<IReadOnlyList<FetchFile>>([.. Archives().Where(a => a.Pack.Name == pack.Name)
+        Task.FromResult<IReadOnlyList<FetchFile>>([.. Found().Where(a => a.Pack.Name == pack.Name)
             .Select(a => new FetchFile { LocalPath = a.Path, Name = Path.GetFileName(a.Path) })]);
 
-    private IEnumerable<(string Path, FetchPack Pack)> Archives()
+    // A browser saves a second download as "name (1).zip": the first of a name is taken.
+    private List<(string Path, FetchPack Pack)> Found()
     {
         if (from is null) throw new ArgumentException($"{Source.Id} is imported from disk: say where with --from <zip or folder>");
-        IEnumerable<string> paths = File.Exists(from) ? new[] { Path.GetFullPath(from) }
-            : Directory.Exists(from) ? Directory.EnumerateFiles(Path.GetFullPath(from), "*.zip").Order(StringComparer.OrdinalIgnoreCase)
-            : throw new FileNotFoundException($"{from} does not exist");
-        foreach (var path in paths)
-            if (PackOf(path) is { } pack)
-                yield return (path, pack with { Bytes = new FileInfo(path).Length });
+        var start = Path.GetFullPath(from);
+        if (!File.Exists(start) && !Directory.Exists(start)) throw new FileNotFoundException($"{from} does not exist");
+        return [.. Under(start, Depth).DistinctBy(found => found.Pack.Name, StringComparer.OrdinalIgnoreCase)];
+    }
+
+    // A folder that is a pack is not searched for more.
+    private IEnumerable<(string Path, FetchPack Pack)> Under(string path, int depth)
+    {
+        if (PackOf(path) is { } pack) return [(path, pack with { Bytes = LocalFolder.Size(path) })];
+        if (depth < 0 || !Directory.Exists(path)) return [];
+        return Directory.EnumerateFiles(path, "*.zip").Concat(depth == 0 ? [] : Directory.EnumerateDirectories(path).Where(LocalFolder.IsPlain))
+            .Order(StringComparer.OrdinalIgnoreCase).SelectMany(child => Under(child, depth - 1));
     }
 }
 

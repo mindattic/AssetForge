@@ -127,20 +127,21 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
         foreach (var file in files)
         {
             CheckName(file.Name);
-            SafeExtractor.IsArchive(file.Name); // Refuses an unsupported archive before downloading it.
+            if (!Directory.Exists(file.LocalPath)) SafeExtractor.IsArchive(file.Name); // Refuses an unsupported archive before downloading it.
             var path = file.LocalPath ?? Path.Combine(downloads, file.Name);
             if (file.LocalPath is null && !File.Exists(path))
             {
                 var downloaded = await downloader.Download(file.Url ?? throw new FetchException($"{file.Name}: no address"), path, cancel);
                 if (downloaded.Version is { } version) versions.Add(version);
             }
-            bytes += new FileInfo(path).Length;
+            bytes += LocalFolder.Size(path);
             paths.Add((file, path));
         }
         // Only now, so that a stopped run keeps every finished download.
         foreach (var (file, path) in paths)
         {
-            if (SafeExtractor.IsArchive(file.Name)) SafeExtractor.Extract(path, unpacked, guard);
+            if (Directory.Exists(file.LocalPath)) LocalFolder.Copy(path, unpacked, guard);
+            else if (SafeExtractor.IsArchive(file.Name)) SafeExtractor.Extract(path, unpacked, guard);
             else if (file.LocalPath is null) File.Move(path, Path.Combine(unpacked, file.Name));
             else
             {

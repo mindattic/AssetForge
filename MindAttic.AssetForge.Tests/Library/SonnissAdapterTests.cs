@@ -37,6 +37,19 @@ public class SonnissAdapterTests
     }
 
     [Test]
+    public async Task ListPacks_NamesTheTorrentFoldersByYear()
+    {
+        foreach (var name in new[] { "Sonniss.com - GDC - Game Audio Bundle", "Sonniss.com - GDC 2016- Game Audio Bundle", "Sonniss.com-GDC2026-GameAudioBundle", "Other" })
+        {
+            Directory.CreateDirectory(Path.Combine(_folder, name));
+            File.WriteAllText(Path.Combine(_folder, name, "hit.wav"), "hit");
+        }
+        var packs = await new SonnissAdapter(_folder).ListPacks(_downloader, default);
+        Assert.That(packs.Select(p => p.Name), Is.EquivalentTo(new[] { "2015", "2016", "2026" }));
+        Assert.That(packs[0].Bytes, Is.EqualTo(3));
+    }
+
+    [Test]
     public void ListPacks_AsksForTheZips() =>
         Assert.ThrowsAsync<ArgumentException>(() => new SonnissAdapter(null).ListPacks(_downloader, default));
 
