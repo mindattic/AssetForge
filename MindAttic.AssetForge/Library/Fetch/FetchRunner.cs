@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using MindAttic.AssetForge.Library.Probes;
 
 namespace MindAttic.AssetForge.Library.Fetch;
 
@@ -36,7 +37,8 @@ public sealed record FetchReport(string Source, IReadOnlyList<FetchResult> Packs
 /// <param name="downloader">The downloader.</param>
 /// <param name="guard">The guard <paramref name="downloader"/> also uses.</param>
 /// <param name="index">Indexes one pack, named by its folder in the store.</param>
-public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, FreeSpaceGuard guard, Action<string> index)
+/// <param name="known">The registry of what the store already holds; the shipped one unless given.</param>
+public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, FreeSpaceGuard guard, Action<string> index, KnownSources? known = null)
 {
     // The indexer passes over names that start with a dot.
     private const string WorkFolder = ".fetch";
@@ -74,7 +76,7 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
                     }
                     results.Add(result);
                 }
-                catch (Exception ex) when (ex is not FetchStoppedException and (FetchException or IOException or UnauthorizedAccessException))
+                catch (Exception ex) when (ex is not FetchStoppedException and (FetchException or IOException or InvalidDataException or UnauthorizedAccessException))
                 {
                     results.Add(new FetchResult(pack.Name, FetchStatus.Failed, licence, Detail: ex.Message));
                 }
@@ -91,9 +93,9 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
     {
         CheckName(pack.Name);
         var result = new FetchResult(pack.Name, FetchStatus.Available, licence, pack.Bytes);
-        if (!LicencePolicy.Known.TryGetValue(licence, out var known) || !LicencePolicy.IsUsable(known))
+        if (!LicencePolicy.Known.TryGetValue(licence, out var terms) || !LicencePolicy.IsUsable(terms))
             return result with { Status = FetchStatus.Refused, Detail = "its licence does not allow use" };
-        if (known.AttributionRequired && string.IsNullOrWhiteSpace(pack.AttributionLine ?? source.AttributionLine))
+        if (terms.AttributionRequired && string.IsNullOrWhiteSpace(pack.AttributionLine ?? source.AttributionLine))
             return result with { Status = FetchStatus.Refused, Detail = "its licence needs a credit line and none is known" };
 
         var folder = Path.Combine(source.Id, pack.Name);
@@ -102,6 +104,10 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
             return pack.Version is null || pack.Version == fetched.Version
                 ? result with { Status = FetchStatus.AlreadyFetched }
                 : result with { Status = FetchStatus.NewVersion, Detail = $"the store has {fetched.Version ?? "an unknown version"}, the source {pack.Version}" };
+        // Collected before there was an adapter, under another folder.
+        if ((known ?? KnownSources.Default).Folders.FirstOrDefault(f => !f.Whole && f.Source.Equals(source.Id, StringComparison.OrdinalIgnoreCase)
+                && Directory.Exists(Path.Combine(db.Options.Root, f.Folder, f.PacksIn ?? "", pack.Name))) is { } before)
+            return result with { Status = FetchStatus.AlreadyFetched, Detail = $"in {before.Folder}" };
         return exists
             ? result with { Status = FetchStatus.Failed, Detail = $"{folder} is already in the store and did not come from a fetch" }
             : result;
@@ -127,8 +133,9 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
         foreach (var file in files)
         {
             CheckName(file.Name);
-            if (!Directory.Exists(file.LocalPath)) SafeExtractor.IsArchive(file.Name); // Refuses an unsupported archive before downloading it.
-            var path = file.LocalPath ?? Path.Combine(downloads, file.Name);
+            if (file.Folder.Length > 0 && !SafeExtractor.IsSafe(file.Folder)) throw new FetchException($"\"{file.Folder}\" cannot be a folder in the store");
+            if (file.LocalPath is null) SafeExtractor.IsArchive(file.Name); // Refuses an unsupported archive before downloading it.
+            var path = file.LocalPath ?? Path.Combine(downloads, file.Folder, file.Name);
             if (file.LocalPath is null && !File.Exists(path))
             {
                 var downloaded = await downloader.Download(file.Url ?? throw new FetchException($"{file.Name}: no address"), path, cancel);
@@ -141,8 +148,17 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
         foreach (var (file, path) in paths)
         {
             if (Directory.Exists(file.LocalPath)) LocalFolder.Copy(path, unpacked, guard);
+            else if (IsUnityPackage(file.Name))
+            {
+                guard.CheckSpace(LocalFolder.Size(path) * 4); // Its unpacked size is not stated; it is a gzip.
+                UnityPackageProbe.Extract(path, unpacked);
+            }
             else if (SafeExtractor.IsArchive(file.Name)) SafeExtractor.Extract(path, unpacked, guard);
-            else if (file.LocalPath is null) File.Move(path, Path.Combine(unpacked, file.Name));
+            else if (file.LocalPath is null)
+            {
+                Directory.CreateDirectory(Path.Combine(unpacked, file.Folder));
+                File.Move(path, Path.Combine(unpacked, file.Folder, file.Name));
+            }
             else
             {
                 guard.CheckSpace(new FileInfo(path).Length);
@@ -171,6 +187,8 @@ public sealed partial class FetchRunner(LibraryDb db, Downloader downloader, Fre
         index(folder);
         return bytes;
     }
+
+    private static bool IsUnityPackage(string name) => name.EndsWith(".unitypackage", StringComparison.OrdinalIgnoreCase);
 
     private static void CheckName(string name)
     {

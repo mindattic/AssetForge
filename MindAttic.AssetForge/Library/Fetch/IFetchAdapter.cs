@@ -12,6 +12,8 @@ public sealed record FetchFile
     /// <summary>Its file name. A <c>.zip</c> is unpacked into the pack's folder, what a local folder holds is copied there,
     /// anything else is put there as it is.</summary>
     public required string Name { get; init; }
+    /// <summary>The subfolder of the pack a download belongs in, with forward slashes; empty for the pack's own folder.</summary>
+    public string Folder { get; init; } = "";
 }
 
 /// <summary>A pack a source offers.</summary>
@@ -61,6 +63,9 @@ public abstract class LocalArchiveAdapter(string? from) : IFetchAdapter
     /// <summary>The pack this zip or folder holds, or null when it is not one of this source's.</summary>
     protected abstract FetchPack? PackOf(string path);
 
+    /// <summary>What this source's archives are called.</summary>
+    protected virtual string Pattern => "*.zip";
+
     /// <summary>How many folders below <c>--from</c> a pack's folder can be.</summary>
     protected virtual int Depth => 1;
 
@@ -87,7 +92,7 @@ public abstract class LocalArchiveAdapter(string? from) : IFetchAdapter
     {
         if (PackOf(path) is { } pack) return [(path, pack with { Bytes = LocalFolder.Size(path) })];
         if (depth < 0 || !Directory.Exists(path)) return [];
-        return Directory.EnumerateFiles(path, "*.zip").Concat(depth == 0 ? [] : Directory.EnumerateDirectories(path).Where(LocalFolder.IsPlain))
+        return Directory.EnumerateFiles(path, Pattern).Concat(depth == 0 ? [] : Directory.EnumerateDirectories(path).Where(LocalFolder.IsPlain))
             .Order(StringComparer.OrdinalIgnoreCase).SelectMany(child => Under(child, depth - 1));
     }
 }
@@ -102,6 +107,7 @@ public static class FetchAdapters
         {
             [AmbientCgAdapter.Id] = _ => new AmbientCgAdapter(),
             [KenneyAdapter.Id] = from => new KenneyAdapter(from),
+            [PolyHavenAdapter.Id] = _ => new PolyHavenAdapter(),
             [SonnissAdapter.Id] = from => new SonnissAdapter(from),
         };
 }
