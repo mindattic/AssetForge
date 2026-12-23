@@ -101,6 +101,7 @@ public static class FetchAdapters
         new Dictionary<string, Func<string?, IFetchAdapter>>(StringComparer.OrdinalIgnoreCase)
         {
             [AmbientCgAdapter.Id] = _ => new AmbientCgAdapter(),
+            [KenneyAdapter.Id] = from => new KenneyAdapter(from),
             [SonnissAdapter.Id] = from => new SonnissAdapter(from),
         };
 }

@@ -133,7 +133,10 @@ The asset library (AF-T38): find a free game asset by what it is, use only what 
   the pack's own files come first. A folder it does not list is `<source>\<pack>` and needs a licence file of its own.
 - **Fetching** (AF-T47): `library fetch <source>` downloads a source's packs into `<source>\<pack>` and indexes each;
   `--dry-run` only lists them with their licences, `library sources` lists the sources. `sonniss` (AF-T49)
-  imports GDC bundle zips already on disk (`--from <zip or folder>`), one pack per part; the zips stay where they are.
+  imports GDC bundles already on disk (`--from <zip or folder>`): a part's zip is one pack, and so is the folder of a year's
+  torrent (AF-T50). `kenney` (AF-T51) imports the `kenney_*.zip` files you downloaded (from your Downloads folder unless
+  `--from` names another) and the pack folders of the unpacked All-in-1 bundle; kenney.nl bars programs, so it never opens
+  the site. What is imported is copied and stays where it was.
   `ambientcg` (AF-T54) takes materials, decals and HDRIs in 2K from its API, one pack per asset; name one with `--pack`
   or cap the run with `--max-gb`. Each fetched pack gets a `SOURCE.txt` with its page, licence and tags. It obeys robots.txt, waits 2 s between requests to a host, resumes broken downloads, refuses packs the licence
   gate does not accept and zips with unsafe entries, keeps 50 GB of the drive free, and stops at `--max-gb`. Unfinished
@@ -155,7 +158,8 @@ assetforge library audit
 
 - `index` prints counts: `{"packs":1,"added":16,"updated":0,"unchanged":0,"removed":0,"missingInUse":0,"unreadable":0,"quarantined":0,"duplicates":0}`.
 - `index` counts triangles in a child process, because some damaged models crash the native importer. A model that crashes
-  it, or takes over a minute, is named on stderr and catalogued without a count (AF-T68).
+  it, or takes over a minute, is named on stderr and catalogued without a count (AF-T68); one that took
+  too long is tried again by the next run (AF-T75).
 - `search` finds files whose path words or tags start with every word given. `--kind` is one of `sfx`, `music`,
   `vfx-prefab`, `vfx-texture`, `sprite`, `mesh`, `texture`, `material`, `font`, `icon`, `shader`, `anim`, `other`.
 - `show` and `use` take a file's id, its full path, or its path under the root. `use` replaces the file a cue had, and warns
