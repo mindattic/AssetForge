@@ -118,13 +118,16 @@ The owner's request of 2026-12-16; its epic, and whether it moves to its own rep
   accepted licence is quarantined and `library use` refuses it.
 - AF-T68 A model that crashes the native importer costs only its own triangle count: built.
 - AF-T75 A model that timed out is tried again by the next index run: built.
+- AF-T76 Indexing one pack touches only that pack's folder and files: built.
 - AF-T48 Registry of the sources already in `R:\Assets` (`known-sources.json`): built.
 - AF-T47 Fetch infrastructure (`library fetch`, `library sources`): built.
 - AF-T49 Sonniss GDC bundles imported from local zips: built.
 - AF-T50 Sonniss GDC bundles of 2015 to 2026 imported from their torrents' folders: built.
 - AF-T51 Kenney packs imported from a person's downloads (kenney.nl bars programs): built.
 - AF-T54 ambientCG materials, decals and HDRIs (CC0) from its API: built.
-- Open: AF-T52, AF-T53 and AF-T55 to AF-T61, the other sources.
+- AF-T53 Poly Haven textures, HDRIs and models (CC0) from its API: built.
+- AF-T60 Unity Asset Store packages imported from Unity's cache: built.
+- Open: AF-T52, AF-T55 to AF-T59 and AF-T61, the other sources.
 
 ## 5. Non-functional requirements
 .NET 10; offline; no network calls; deterministic output for the same input and options; NUnit tests

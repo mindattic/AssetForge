@@ -109,6 +109,7 @@ public static class FetchAdapters
             [KenneyAdapter.Id] = from => new KenneyAdapter(from),
             [PolyHavenAdapter.Id] = _ => new PolyHavenAdapter(),
             [SonnissAdapter.Id] = from => new SonnissAdapter(from),
+            [UnityAssetStoreAdapter.Id] = from => new UnityAssetStoreAdapter(from),
         };
 }
 
