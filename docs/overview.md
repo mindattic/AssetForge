@@ -14,10 +14,11 @@ product is written down in [`SPEC.md`](SPEC.md); the current finish line is [`RE
 
 The CLI is installed by the shared run menu (`run.bat`, or `run.ps1`; MAT-T279):
 
-- `run.bat`, then `1` (Redeploy), or `.\run.ps1 -Redeploy`, builds Release and installs it
+- `run.bat`, then `2` (Redeploy), or `.\run.ps1 -Redeploy`, builds Release and installs it
   (what `/release` does) at `<Release folder>\AssetForge\assetforge.exe` (`R:\Apps\AssetForge` here): self-contained,
   single file. **This is the copy projects call.** It needs no .NET install.
-- `2` (Run Debug) builds Debug and runs it from the repo's `bin` folder, for trying a change; Debug is never deployed.
+- `.\run.ps1 -RunDebug` (not on the menu) builds Debug and runs it from the repo's `bin` folder, for trying a change;
+  Debug is never deployed.
 - `.\run.ps1 -Redeploy -DryRun` prints what would be built without building.
 
 Call it by its full path, `<Release folder>\AssetForge\assetforge.exe`, or put that folder on `PATH`. Every
